@@ -1,5 +1,7 @@
 # Tando release — 26 November 2026
 
+> Historical release report. The later [repository rename](repository-rename-tando.md) updates source identifiers and uses the supplied Tando v3 logo. Runtime identifiers and measurements below remain the history of this release.
+
 Public URL: https://tando.iohtechco.com
 
 **Pahami sinyal, tangani lebih awal.**

@@ -16,7 +16,7 @@ Status key: **Done** = implemented and tested against the live demo data. **Part
 | Alerts, events, incident management (p.5) | Hard-coded sample incidents | **Done**: monitors (error rate, latency, log count, metric, synthetic), background evaluation, incident lifecycle, timeline, notes, assignment | Respond → Monitors / Incidents |
 | Alert convergence / aggregation, Toby AI (p.4, p.5) | None | **Done**: alerts on one service converge into one incident, escalate severity, and auto-resolve when all recover | Respond → Incidents |
 | AI-assisted RCA (p.4) | Gemini summary of a time window | **Done**: per-incident RCA. Rule-based evidence (failing operations, error log patterns, deepest failing service in the call graph), narrated by Gemini when a key is set | Incident → Analyse |
-| AI chatbot (p.5) | NL→SQL chat | **Done**, now hardened: read-only execution and HTML-escaped output | AI Insights → AIOps Chat |
+| AI chatbot (p.5) | NL→SQL chat | **Done**, now hardened: read-only execution and HTML-escaped output | AI Insights → Tando Chat |
 | Anomaly detection (p.4) | Isolation Forest, Drain3, trace shapes | Unchanged | AI Insights → Detective |
 | SLO / change tracking (p.5) | None | **Done**: availability and latency SLOs with error budget, 1h burn rate, and hourly history. Changes recorded as events | Respond → SLOs / Events |
 | Action & automation, ITSM/ChatOps, Automata FaaS (p.4, p.5) | None | **Partial**: Slack-compatible webhooks on incident open, escalate, acknowledge, and resolve, set per monitor or globally. No user-defined functions | Monitor → Webhook URL |
@@ -42,7 +42,7 @@ Status key: **Done** = implemented and tested against the live demo data. **Part
 
 **Counter rates.** Most demo counters report about once a minute, so max − min within one bucket is zero. Rates use the last value per series per bucket, differenced against the previous bucket, with counter resets handled (`counter_rate_sql`).
 
-**State store.** Monitors, incidents, events, SLOs, synthetic checks, and the audit trail live in SQLite on the `aiops-data` volume. The portal never writes to ClickHouse, which is shared with the collector. This matches the existing single-worker design (sessions are also in-process).
+**State store.** Monitors, incidents, events, SLOs, synthetic checks, and the audit trail live in SQLite on the `tando-data` volume. The portal never writes to ClickHouse, which is shared with the collector. This matches the existing single-worker design (sessions are also in-process).
 
 **Convergence key.** Incidents are keyed by service (`service:<name>`, or `service:global` for monitors without one). A monitor that keeps firing does not add alerts. If someone resolves an incident while a monitor is still firing, the next evaluation opens a new incident.
 

@@ -43,7 +43,7 @@
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
   /* ── theme ─────────────────────────────────────────── */
-  var saved = store("aiops-docs-theme");
+  var saved = store("tando-docs-theme");
   if (saved) document.documentElement.setAttribute("data-theme", saved);
   function currentTheme() {
     var t = document.documentElement.getAttribute("data-theme");
@@ -68,7 +68,7 @@
     btn.addEventListener("click", function () {
       var next = currentTheme() === "dark" ? "light" : "dark";
       document.documentElement.setAttribute("data-theme", next);
-      store("aiops-docs-theme", next);
+      store("tando-docs-theme", next);
       label();
     });
   }
@@ -101,7 +101,7 @@
     document.querySelectorAll(".tabs").forEach(function (box, bi) {
       var panels = box.querySelectorAll(":scope > .tabpanel");
       var list = el("div", { class: "tablist", role: "tablist" });
-      var key = "aiops-tab-" + (box.id || location.pathname + bi);
+      var key = "tando-tab-" + (box.id || location.pathname + bi);
       var start = Number(store(key)) || 0;
       if (start >= panels.length) start = 0;
       panels.forEach(function (p, i) {
@@ -156,7 +156,7 @@
   /* ── checklists (per viewer, browser storage) ──────── */
   function checklists() {
     document.querySelectorAll("[data-checklist]").forEach(function (box) {
-      var key = "aiops-check-" + box.getAttribute("data-checklist");
+      var key = "tando-check-" + box.getAttribute("data-checklist");
       var state = {};
       try { state = JSON.parse(store(key) || "{}") || {}; } catch (e) { state = {}; }
       var items = box.querySelectorAll(".check");

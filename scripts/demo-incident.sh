@@ -10,7 +10,7 @@
 # Monitors evaluate every minute over a 5-minute window, so an incident opens
 # about 2–4 minutes after starting a scenario and resolves a few minutes after stop.
 set -euo pipefail
-CONTAINER=${CONTAINER:-aiops-load-generator-1}
+CONTAINER=${CONTAINER:-tando-load-generator-1}
 FILE=/tmp/scenario
 case "${1:-status}" in
   payment) name=payment_issues ;;

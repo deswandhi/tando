@@ -13,12 +13,14 @@
 <div class="layout">
 <nav class="toc" aria-label="On this page"></nav>
 <main>
+  <div class="callout"><p><b>Repository rename, 19 December 2026.</b> Resource names, paths and endpoint examples below have been relabeled for the Tando source. They describe the intended configuration after migration; they do not prove that the existing deployment was migrated or rechecked. See <a href="guidance.html#repository-migration">repository migration</a> before running operational commands.</p></div>
+
   <div class="hero">
     <p class="sm">Brand Tando diperbarui 26 November 2026. Screenshot di deck teknis merupakan rekaman historis sebelum rebranding.</p>
     <div class="eyebrow">Tando · Internal · sign-in required</div>
     <h1>Internal documentation</h1>
     <p>One VM runs the whole stack: the OpenTelemetry demo services, the telemetry pipeline, Grafana, and the Tando portal with its AI and incident-response features. These pages describe how it is built, how it is wired, and how to run it. They contain infrastructure details and known risks, so they are for the team only; do not share them outside. Every box in a diagram can be clicked for details, and the runtime flows can be stepped through.</p>
-    <p><a href="https://tando.iohtechco.com/">Product homepage</a> · <a href="https://tando.iohtechco.com/login">Sign in to the portal</a> · <a href="https://grafana.aiops.iohtechco.com/">Grafana</a></p>
+    <p><a href="https://tando.iohtechco.com/">Product homepage</a> · <a href="https://tando.iohtechco.com/login">Sign in to the portal</a> · <a href="https://grafana.tando.iohtechco.com/">Grafana</a></p>
     <div class="meta">
       <span class="pill">As of <b>19 Nov 2026</b></span>
       <span class="pill">Source <b>main @ 687e969 + working tree</b></span>
@@ -57,7 +59,7 @@
   <section class="doc" id="summary">
     <h2>One-paragraph summary</h2>
     <div class="card">
-      <p>Instrumented services send OTLP to an <b>OpenTelemetry Collector</b>, which writes every signal twice: to <b>ClickHouse</b> (the portal's warehouse, on a separate host) and to <b>Tempo, Loki and Prometheus</b> (for <b>Grafana</b>). The host <b>Caddy</b> terminates TLS for <code>tando.iohtechco.com</code> and <code>grafana.aiops.iohtechco.com</code> and forwards to loopback ports. The portal is a static <b>Next.js</b> app served by <b>nginx</b>, with a public product homepage at <code>/</code> and the workspace at <code>/login</code>; which proxies <code>/api</code> to a <b>FastAPI</b> backend. The backend reads ClickHouse with read-only, parameterized queries, keeps monitors, incidents, SLOs, synthetic checks and the audit trail in <b>SQLite</b>, runs a 60-second evaluator that converges alerts into incidents and calls <b>Slack-compatible webhooks</b>, and uses <b>Gemini</b> for chat, summaries and RCA narration.</p>
+      <p>Instrumented services send OTLP to an <b>OpenTelemetry Collector</b>, which writes every signal twice: to <b>ClickHouse</b> (the portal's warehouse, on a separate host) and to <b>Tempo, Loki and Prometheus</b> (for <b>Grafana</b>). The host <b>Caddy</b> terminates TLS for <code>tando.iohtechco.com</code> and <code>grafana.tando.iohtechco.com</code> and forwards to loopback ports. The portal is a static <b>Next.js</b> app served by <b>nginx</b>, with a public product homepage at <code>/</code> and the workspace at <code>/login</code>; which proxies <code>/api</code> to a <b>FastAPI</b> backend. The backend reads ClickHouse with read-only, parameterized queries, keeps monitors, incidents, SLOs, synthetic checks and the audit trail in <b>SQLite</b>, runs a 60-second evaluator that converges alerts into incidents and calls <b>Slack-compatible webhooks</b>, and uses <b>Gemini</b> for chat, summaries and RCA narration.</p>
     </div>
   </section>
 

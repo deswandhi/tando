@@ -1,0 +1,51 @@
+name: Tando CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: portal/backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements-test.txt
+      - run: python -m unittest test_auth test_platform test_insights -v
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: portal/frontend
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: portal/frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+  compose:
+    runs-on: ubuntu-latest
+    env:
+      CLICKHOUSE_PASSWORD: validation-only
+      GRAFANA_ADMIN_PASSWORD: validation-only
+      PORTAL_USERNAME: validation-only
+      PORTAL_PASSWORD: validation-only
+      DOCS_USERNAME: validation-only
+      DOCS_PASSWORD_HASH: validation-only
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose --env-file /dev/null -p tando -f compose.yaml config --quiet
+      - run: docker compose --env-file /dev/null -p tando -f compose.yaml -f compose.deployment.yaml config --quiet
+      - run: docker compose --env-file /dev/null -p tando -f compose.yaml -f compose.tando.yaml -f compose.local-clickhouse.yaml config --quiet
+      - run: git diff --check

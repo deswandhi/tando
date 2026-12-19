@@ -1,0 +1,11 @@
+# Offline tests only; versions follow the existing runtime requirements.
+-c requirements.txt
+fastapi
+httpx
+pydantic-settings
+python-dotenv
+clickhouse-connect
+clickhouse-driver
+pandas
+numpy
+cachetools

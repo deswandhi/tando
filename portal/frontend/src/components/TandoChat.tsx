@@ -4,13 +4,13 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Send, Sparkles, Terminal, CheckCircle } from 'lucide-react';
 import { ChatMessage } from '../types/otel';
 
-interface AIOpsChatProps {
+interface TandoChatProps {
   apiBase: string;
   /** Sent automatically once, e.g. from an AI insight's "Ask Tando Assistant". */
   initialQuestion?: string;
 }
 
-export default function AIOpsChat({ apiBase, initialQuestion }: AIOpsChatProps) {
+export default function TandoChat({ apiBase, initialQuestion }: TandoChatProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: 'assistant',

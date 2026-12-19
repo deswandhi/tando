@@ -27,7 +27,7 @@ export default function SiteHeader() {
     <header className={`site-header${scrolled || open ? ' is-scrolled' : ''}`}>
       <div className="site-container site-header-inner">
         <a href="#home" className="site-logo" aria-label="Tando home">
-          <img src="/tando-logo.png" alt="Tando" width="2167" height="725" />
+          <img src="/tando-logo.png" alt="Tando" width="2172" height="724" />
 
         </a>
 

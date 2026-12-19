@@ -23,7 +23,7 @@ import store
 from db import ro_rows
 from routers.apm import NOT_PROBE, requests_rollup
 
-log = logging.getLogger("aiops.insights")
+log = logging.getLogger("tando.insights")
 
 LOOKBACK_HOURS = 24
 BUCKET = 120            # seconds per point

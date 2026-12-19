@@ -19,11 +19,11 @@ from routers import apm, explorer, infra, monitors, slos, synthetics, security, 
 from routers import insights as insights_router
 
 load_dotenv()
-log = logging.getLogger("aiops")
+log = logging.getLogger("tando")
 
 
 async def evaluator_loop():
-    interval = max(15, get_settings().aiops_evaluator_interval_seconds)
+    interval = max(15, get_settings().tando_evaluator_interval_seconds)
     while True:
         try:
             await run_in_threadpool(alerting.tick)
@@ -41,7 +41,7 @@ async def evaluator_loop():
 async def lifespan(app: FastAPI):
     store.connect()
     alerting.seed_defaults()
-    task = asyncio.create_task(evaluator_loop()) if get_settings().aiops_evaluator_enabled else None
+    task = asyncio.create_task(evaluator_loop()) if get_settings().tando_evaluator_enabled else None
     yield
     if task:
         task.cancel()

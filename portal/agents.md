@@ -1,6 +1,6 @@
-# AIOps Portal: Intelligent Agents & Analytics Architecture
+# Tando Portal: Intelligent Agents & Analytics Architecture
 
-This document provides an in-depth technical analysis and architectural overview of the **AIOps Observability Portal** codebase. The portal integrates high-performance telemetry storage in ClickHouse with advanced AI/ML algorithms to deliver predictive capacity planning, multivariate anomaly detection, automated root-cause analysis, and natural-language-to-SQL capabilities.
+This document provides an in-depth technical analysis and architectural overview of the **Tando Observability Portal** codebase. The portal integrates high-performance telemetry storage in ClickHouse with advanced AI/ML algorithms to deliver predictive capacity planning, multivariate anomaly detection, automated root-cause analysis, and natural-language-to-SQL capabilities.
 
 ---
 
@@ -70,7 +70,7 @@ The portal relies on a standardized, high-performance OpenTelemetry (OTel) datas
 
 ---
 
-## 🧠 The AIOps Intelligent Agents
+## 🧠 The Tando Intelligent Agents
 
 The backend architecture is modular, dividing observability intelligence into four specialized **"Agents"** implemented as FastAPI routers.
 

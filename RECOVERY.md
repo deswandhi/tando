@@ -1,5 +1,7 @@
 # Recovered AIOps deployment — 16 November 2026
 
+> Historical recovery record. The repository identifiers were renamed later; see the [Tando migration guide](docs/repository-rename-tando.md) before using current source against this installation. Names below describe the recorded recovery, not a completed runtime migration.
+
 This deployment was recovered from pre-migration-crm-ai-beta-jumper, including
 the existing AIOps state, Grafana database, telemetry volumes and credentials.
 External ClickHouse remains on the Airflow VM at 35.219.122.85.

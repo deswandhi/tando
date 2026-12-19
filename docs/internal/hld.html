@@ -13,6 +13,8 @@
 <div class="layout">
 <nav class="toc" aria-label="On this page"></nav>
 <main>
+  <div class="callout"><p><b>Repository rename, 19 December 2026.</b> Resource names, paths and endpoint examples below have been relabeled for the Tando source. They describe the intended configuration after migration; they do not prove that the existing deployment was migrated or rechecked. See <a href="guidance.html#repository-migration">repository migration</a> before running operational commands.</p></div>
+
   <div class="hero">
     <div class="eyebrow">Internal document 3 of 6</div>
     <h1>High-level design</h1>
@@ -97,7 +99,7 @@
           <li>Two accounts from env vars: admin (<code>PORTAL_USERNAME</code>) and optional viewer.</li>
           <li>Constant-time compare of SHA-256 digests; missing credentials disable login (503).</li>
           <li>10 attempts / 5 min per client address. Behind nginx all users share one address, so the limit is effectively global.</li>
-          <li>Token: 32 random bytes; cookie <code>aiops_session</code>, HttpOnly, SameSite=Strict, Secure (configurable), path <code>/api</code>, 8 h.</li>
+          <li>Token: 32 random bytes; cookie <code>tando_session</code>, HttpOnly, SameSite=Strict, Secure (configurable), path <code>/api</code>, 8 h.</li>
         </ul>
       </div>
       <div class="card">
@@ -177,7 +179,7 @@
         <tr><td rowspan="4">AI Insights</td><td>Predictive</td><td>/predictive/*</td><td>24 h forecasts of memory, CPU, traffic</td></tr>
         <tr><td>Detective</td><td>/detective/*</td><td>Anomalies, log patterns, trace shapes</td></tr>
         <tr><td>Diagnostic</td><td>/diagnostic/*</td><td>Causal graph, correlation, AI summary</td></tr>
-        <tr><td>AIOps Chat</td><td>/chatbot/chat</td><td>Ask in natural language</td></tr>
+        <tr><td>Tando Chat</td><td>/chatbot/chat</td><td>Ask in natural language</td></tr>
         <tr><td rowspan="4">Respond</td><td>Incidents</td><td>/incidents, /incidents/{id}/rca</td><td>Lifecycle, timeline, notes, RCA</td></tr>
         <tr><td>Monitors</td><td>/monitors, /monitors/preview</td><td>Define, preview, evaluate</td></tr>
         <tr><td>SLOs</td><td>/slos</td><td>Error budget and burn</td></tr>

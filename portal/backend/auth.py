@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from config import get_settings
 
 router = APIRouter()
-COOKIE = "aiops_session"
+COOKIE = "tando_session"
 TTL = 8 * 60 * 60
 sessions = {}
 attempts = defaultdict(list)

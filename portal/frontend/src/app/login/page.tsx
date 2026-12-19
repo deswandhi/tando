@@ -10,7 +10,7 @@ import TraceShapes from '../../components/TraceShapes';
 import DependencyGraph from '../../components/DependencyGraph';
 import TelemetryCorrelation from '../../components/TelemetryCorrelation';
 import IncidentSummarizer from '../../components/IncidentSummarizer';
-import AIOpsChat from '../../components/AIOpsChat';
+import TandoChat from '../../components/TandoChat';
 import Overview from '../../components/pages/Overview';
 import Services from '../../components/pages/Services';
 import Traces from '../../components/pages/Traces';
@@ -207,7 +207,7 @@ function Dashboard() {
                 Translate natural language statements into high-efficiency ClickHouse SQL commands. Query spans, system resources, and metrics directly without writing raw database queries.
               </p>
               
-              <AIOpsChat key={pageParams.q ?? ''} apiBase={apiBase} initialQuestion={pageParams.q} />
+              <TandoChat key={pageParams.q ?? ''} apiBase={apiBase} initialQuestion={pageParams.q} />
             </div>
           </div>
         );

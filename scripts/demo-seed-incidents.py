@@ -1,12 +1,12 @@
 """Curate incident history for a demo. Run inside the backend container:
 
-    docker cp scripts/demo-seed-incidents.py aiops-aiops-backend-1:/tmp/seed.py
-    docker exec aiops-aiops-backend-1 python /tmp/seed.py --prune-before 2026-11-29T04:30:00Z
+    docker cp scripts/demo-seed-incidents.py tando-tando-backend-1:/tmp/seed.py
+    docker exec tando-tando-backend-1 python /tmp/seed.py --prune-before 2026-11-29T04:30:00Z
 
 --prune-before  deletes monitor-generated incidents opened before that UTC time (including
                 ones left open by a data outage) and their events, plus older
                 monitor/synthetic/notification events.
-                Back up /data/aiops.db first; manual incidents and the audit log are kept.
+                Back up /data/tando.db first; manual incidents and the audit log are kept.
 Then it adds two resolved incidents that match the history from
 scripts/demo-backfill.sh (same WIB times), with a full timeline, so RCA on them
 finds the injected latency spike and error burst.

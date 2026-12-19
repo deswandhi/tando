@@ -122,7 +122,7 @@ def connect(path: str | None = None) -> sqlite3.Connection:
     """Open (or reopen, for tests) the store and apply the schema."""
     global _conn
     with _lock:
-        path = path or get_settings().aiops_db_path
+        path = path or get_settings().tando_db_path
         if path != ":memory:":
             os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
         if _conn is not None:

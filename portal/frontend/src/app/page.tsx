@@ -37,7 +37,7 @@ const pillars = [
 const modules = [
   { icon: Boxes, label: 'APM' }, { icon: Waypoints, label: 'Traces' }, { icon: ScrollText, label: 'Logs' },
   { icon: LineChart, label: 'Metrics' }, { icon: Server, label: 'Infrastructure' }, { icon: Network, label: 'Synthetics' },
-  { icon: TrendingUp, label: 'Predictive' }, { icon: Search, label: 'Detective' }, { icon: Sparkles, label: 'AIOps Chat' },
+  { icon: TrendingUp, label: 'Predictive' }, { icon: Search, label: 'Detective' }, { icon: Sparkles, label: 'Tando Chat' },
   { icon: Target, label: 'SLOs' }, { icon: Radio, label: 'Events' }, { icon: Database, label: 'Data Usage' },
 ];
 
@@ -256,7 +256,7 @@ export default function LandingPage() {
       <footer className="site-footer">
         <div className="site-container site-footer-grid">
           <div>
-            <img src="/tando-logo.png" alt="Tando" width="2167" height="725" className="site-footer-logo" />
+            <img src="/tando-logo.png" alt="Tando" width="2172" height="724" className="site-footer-logo" />
             <p>Tando is the AIOps and observability platform from Indosat Business.</p>
           </div>
           <div>

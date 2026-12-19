@@ -22,7 +22,7 @@ limited to ten per five minutes per connecting address (the frontend proxy share
 an address). Frontend and API must be served through the same origin via nginx.
 The standalone backend uses `.env` in its working directory when run without Compose.
 
-Build the updated portal with `docker compose up -d --build aiops-backend aiops-frontend`.
+Build the updated portal with `docker compose up -d --build tando-backend tando-frontend`.
 
 ### Roles and audit
 
@@ -35,11 +35,11 @@ and every login attempt is recorded in the audit trail (Govern → Security).
 ### Monitors, incidents, and notifications
 
 A background loop in the backend evaluates enabled monitors and synthetic checks every
-`AIOPS_EVALUATOR_INTERVAL_SECONDS` (default 60). Alerts for the same service converge
+`TANDO_EVALUATOR_INTERVAL_SECONDS` (default 60). Alerts for the same service converge
 into one incident; it resolves itself when all of its monitors recover. Set
 `ALERT_WEBHOOK_URL` (or a per-monitor webhook) to a Slack-compatible incoming webhook to
 be notified when incidents open, escalate, are acknowledged, or resolve. Platform state
-is stored in SQLite at `AIOPS_DB_PATH` (default `/data/aiops.db`, on the `aiops-data`
+is stored in SQLite at `TANDO_DB_PATH` (default `/data/tando.db`, on the `tando-data`
 volume). CI/CD can mark deployments with `POST /api/events` using an admin session.
 
 Synthetic checks are sent from the backend container, so they can reach internal

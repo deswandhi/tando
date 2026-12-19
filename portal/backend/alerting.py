@@ -16,7 +16,7 @@ from config import get_settings
 from db import ro_scalar
 from routers.apm import TRAFFIC, requests_rollup
 
-log = logging.getLogger("aiops.alerting")
+log = logging.getLogger("tando.alerting")
 SEVERITY_RANK = {"info": 0, "low": 1, "medium": 2, "high": 3, "critical": 4}
 COMPARATORS = {">": lambda v, t: v > t, ">=": lambda v, t: v >= t,
                "<": lambda v, t: v < t, "<=": lambda v, t: v <= t}

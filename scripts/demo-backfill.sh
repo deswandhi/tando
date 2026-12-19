@@ -15,9 +15,9 @@
 # demo.backfill=true, so they never collide with live data and can be purged.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-CONTAINER=${CONTAINER:-aiops-clickhouse-1}
+CONTAINER=${CONTAINER:-tando-clickhouse-1}
 DAYS=${DAYS:-7}
-PASS="${CLICKHOUSE_PASSWORD:-$(python3 -c "import json;print(json.load(open('compose.recovered.json'))['services']['aiops-backend']['environment']['CLICKHOUSE_PASSWORD'])")}"
+PASS="${CLICKHOUSE_PASSWORD:-$(python3 -c "import json;print(json.load(open('compose.recovered.json'))['services']['tando-backend']['environment']['CLICKHOUSE_PASSWORD'])")}"
 ch() { docker exec -i "$CONTAINER" clickhouse-client -u admin --password "$PASS" --multiquery "$@"; }
 
 MARK="ResourceAttributes['demo.backfill'] = 'true'"

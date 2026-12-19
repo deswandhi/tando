@@ -13,6 +13,8 @@
 <div class="layout">
 <nav class="toc" aria-label="On this page"></nav>
 <main>
+  <div class="callout"><p><b>Repository rename, 19 December 2026.</b> Resource names, paths and endpoint examples below have been relabeled for the Tando source. They describe the intended configuration after migration; they do not prove that the existing deployment was migrated or rechecked. See <a href="guidance.html#repository-migration">repository migration</a> before running operational commands.</p></div>
+
   <div class="hero">
     <div class="eyebrow">Internal document 1 of 6</div>
     <h1>Architecture</h1>
@@ -63,7 +65,7 @@
     <div data-diagram="arch"></div>
     <div class="grid">
       <div class="card"><div class="kicker">Layer</div><h4>Edge & presentation</h4><p>Host Caddy (TLS, host routing) in front of two UIs: the Tando portal (public product homepage at <code>/</code>, signed-in workspace at <code>/login</code>, nginx API proxy) and Grafana.</p></div>
-      <div class="card"><div class="kicker">Layer</div><h4>AIOps backend</h4><p>One FastAPI process: a security middleware, five groups of routers, a background evaluator, and shared libraries for guarded queries, LLM calls, state and masking.</p></div>
+      <div class="card"><div class="kicker">Layer</div><h4>Tando backend</h4><p>One FastAPI process: a security middleware, five groups of routers, a background evaluator, and shared libraries for guarded queries, LLM calls, state and masking.</p></div>
       <div class="card"><div class="kicker">Layer</div><h4>Data</h4><p>ClickHouse is the telemetry warehouse (read-only to the portal). SQLite holds platform state. Tempo, Prometheus and Loki serve Grafana.</p></div>
       <div class="card"><div class="kicker">Layer</div><h4>Collection</h4><p>The OTel Collector receives OTLP, scrapes node-exporter, and fans out every signal to both storage paths.</p></div>
       <div class="card"><div class="kicker">Layer</div><h4>Workloads</h4><p>order → inventory (Redis) and payment, with Postgres. Auto-instrumented with the OTel Python SDK.</p></div>
@@ -91,7 +93,7 @@
         <tr><td>AI Insights</td><td>Forecasting</td><td><span class="tag t-ok">Done</span></td><td>Prophet forecasts of memory, CPU and order traffic</td></tr>
         <tr><td>AI Insights</td><td>Anomaly detection</td><td><span class="tag t-ok">Done</span></td><td>Isolation Forest over 5 metrics, Drain3 log patterns, trace-shape outliers</td></tr>
         <tr><td>AI Insights</td><td>Causal graph & correlation</td><td><span class="tag t-ok">Done</span></td><td>Service graph with per-edge error rate and p95; telemetry correlation; Gemini summary</td></tr>
-        <tr><td>AI Insights</td><td>AIOps chat</td><td><span class="tag t-ok">Done</span></td><td>Gemini NL→SQL, validated single SELECT, read-only execution, escaped output</td></tr>
+        <tr><td>AI Insights</td><td>Tando chat</td><td><span class="tag t-ok">Done</span></td><td>Gemini NL→SQL, validated single SELECT, read-only execution, escaped output</td></tr>
         <tr><td>Respond</td><td>Monitors & alert convergence</td><td><span class="tag t-ok">Done</span></td><td>5 monitor kinds, 60 s evaluation, per-service convergence, escalation, auto-resolve</td></tr>
         <tr><td>Respond</td><td>Incident management & RCA</td><td><span class="tag t-ok">Done</span></td><td>Lifecycle, assignee, notes, timeline; evidence-based RCA narrated by Gemini</td></tr>
         <tr><td>Respond</td><td>SLOs</td><td><span class="tag t-ok">Done</span></td><td>Availability and latency SLIs, error budget, 1 h burn rate, hourly history</td></tr>
@@ -128,7 +130,7 @@
       <p><b>Consequences.</b> Double ingestion cost and two retention policies (ClickHouse 3 days live, Tempo 48 h, Prometheus 15 d default, Loki unbounded). Portal and Grafana can disagree briefly.</p></div></details>
     <details class="acc"><summary>AD-02 · SQLite for platform state<span class="sub">Accepted, revisit at scale</span></summary><div class="acc-body">
       <p><b>Context.</b> Monitors, incidents, SLOs, checks and audit need a transactional store; ClickHouse is shared and append-oriented.</p>
-      <p><b>Decision.</b> SQLite in WAL mode on the <code>aiops-data</code> volume, accessed through one process-wide lock.</p>
+      <p><b>Decision.</b> SQLite in WAL mode on the <code>tando-data</code> volume, accessed through one process-wide lock.</p>
       <p><b>Consequences.</b> No extra service to run; ties the backend to one process. Move to Postgres for multiple workers or HA.</p></div></details>
     <details class="acc"><summary>AD-03 · In-memory sessions, env-defined accounts<span class="sub">Accepted for the demo</span></summary><div class="acc-body">
       <p><b>Decision.</b> Two accounts from environment variables; sessions in a Python dict for 8 hours.</p>
@@ -146,7 +148,7 @@
       <p><b>Consequences.</b> Cut-over without data loss or long Prophet/CmdStan builds; backend code changes need an explicit image rebuild.</p></div></details>
     <details class="acc"><summary>AD-08 · Recovered deployment behind the host Caddy<span class="sub">Accepted · 16 Nov 2026</span></summary><div class="acc-body">
       <p><b>Context.</b> The stack moved to VM <code>crm-ai-beta-jumper</code>, which already runs a host Caddy for the CRM sites on 80/443.</p>
-      <p><b>Decision.</b> Run from <code>compose.recovered.json</code> with images pinned to <code>aiops-recovery/*</code> tags, no proxy container, the portal and Grafana bound to <code>127.0.0.1:13001</code> / <code>13000</code>, nothing else published, and <code>restart: unless-stopped</code> everywhere.</p>
+      <p><b>Decision.</b> Run from <code>compose.recovered.json</code> with images pinned to <code>tando-recovery/*</code> tags, no proxy container, the portal and Grafana bound to <code>127.0.0.1:13001</code> / <code>13000</code>, nothing else published, and <code>restart: unless-stopped</code> everywhere.</p>
       <p><b>Consequences.</b> Much smaller exposure and automatic restart. Shipping a change means building a new tag and editing the resolved Compose file, which also holds secrets and is therefore kept out of git. A Caddyfile mistake affects every site on the VM.</p></div></details>
     <details class="acc"><summary>AD-09 · Public homepage at the root, portal at /login<span class="sub">Accepted · 19 Nov 2026</span></summary><div class="acc-body">
       <p><b>Decision.</b> The static export has a second route: <code>/</code> is a product homepage with no API calls; the existing workspace moved unchanged to <code>/login</code>. nginx serves <code>login.html</code> for <code>/login</code> and redirects <code>/login/</code>.</p>

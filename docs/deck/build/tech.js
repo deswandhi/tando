@@ -65,7 +65,7 @@ const { H, MX, W, text, card, frame, shotRegion, iconRow, iconCircle, table, cal
   s = L.addSlide(pres, 'CONTENT_LIGHT', 'Architecture', 'Reference architecture', 'Five layers, one integration point, governed end to end');
   const layers = [
     ['Edge & UI', H.tintBlue, ['Caddy · HTTPS', 'Portal SPA (Next.js)', 'nginx /api proxy', 'Grafana']],
-    ['AIOps backend', H.tintMagenta, ['Security middleware', '15 routers · 54 endpoints', 'Evaluator (60 s)', 'ML + LLM analytics']],
+    ['Tando backend', H.tintMagenta, ['Security middleware', '15 routers · 54 endpoints', 'Evaluator (60 s)', 'ML + LLM analytics']],
     ['Data', H.tintPurple, ['ClickHouse otel (read-only)', 'SQLite platform state', 'Tempo · Loki', 'Prometheus']],
     ['Collection', H.tintTeal, ['OTel Collector', 'OTLP gRPC 4317', 'OTLP HTTP 4318', 'node-exporter scrape']],
     ['Workloads', H.tintAmber, ['Any OTel-instrumented service', 'order · inventory · payment', 'Postgres · Redis', 'Load generator']],
@@ -93,7 +93,7 @@ const { H, MX, W, text, card, frame, shotRegion, iconRow, iconCircle, table, cal
     ['Edge', 'Caddy 2.10: automatic HTTPS, HTTP/3, two host names'],
     ['Portal UI', 'Next.js static export on nginx; 17 views'],
     ['Platform API', 'FastAPI (Python); OpenAPI at /docs'],
-    ['Platform state', 'SQLite (WAL) on the aiops-data volume'],
+    ['Platform state', 'SQLite (WAL) on the tando-data volume'],
     ['Telemetry warehouse', 'ClickHouse otel schema; 3-day TTL today'],
     ['Collection', 'OpenTelemetry Collector (OTLP, Prometheus)'],
   ], { table: { x: MX, y: 1.9, w: 5.95, colW: [1.9, 4.05], rowH: 0.52 }, fontSize: 12 });
@@ -156,7 +156,7 @@ const { H, MX, W, text, card, frame, shotRegion, iconRow, iconCircle, table, cal
     ['Trace shapes', 'Span fingerprints', 'Baseline = most common fingerprint', 'Outlier requests with differences'],
     ['Causal graph', 'Parent/child span join', 'Error rate and p95 per edge', 'Root-cause candidate service'],
     ['RCA and summaries', 'Rules + Gemini 2.5 Flash', 'Temperature 0.3, 30 s timeout, 250 words', 'Narrated, evidence-backed summary'],
-    ['AIOps Chat', 'Gemini 2.5 Flash → SQL', 'Temperature 0.1, last 6 turns, schema prompt', 'Validated read-only query and answer'],
+    ['Tando Chat', 'Gemini 2.5 Flash → SQL', 'Temperature 0.1, last 6 turns, schema prompt', 'Validated read-only query and answer'],
   ], { table: { x: MX, y: 1.85, w: W - 2 * MX, colW: [2.3, 2.3, 4.5, 3.03], rowH: 0.5 }, fontSize: 12 });
   s.addNotes('Everything except the language-model rows runs in-process on data pulled from ClickHouse, with no external call. The language model is optional: without an API key, chat and narration are disabled but rule-based RCA still works.');
 
@@ -191,7 +191,7 @@ const { H, MX, W, text, card, frame, shotRegion, iconRow, iconCircle, table, cal
 
   // 13 Guarded chat
   s = L.addSlide(pres, 'CONTENT_LIGHT', 'Observe & AI', 'Guarded NL→SQL', 'The model proposes SQL; the platform decides whether it runs');
-  frame(s, 'chat-answer.jpg', MX, 1.85, 6.6, 'AI Insights › AIOps Chat');
+  frame(s, 'chat-answer.jpg', MX, 1.85, 6.6, 'AI Insights › Tando Chat');
   const gd = [['Generate', 'Gemini drafts one query from the schema prompt'], ['Validate', 'Single SELECT or WITH; forbidden keywords and table functions rejected'],
     ['Execute read-only', 'readonly=1, 20 s timeout, 10,000-row cap'], ['Escape and show', 'HTML-escaped answer with the SQL and rows']];
   gd.forEach(([t, d], i) => {
@@ -246,8 +246,8 @@ const { H, MX, W, text, card, frame, shotRegion, iconRow, iconCircle, table, cal
   // 17 Events & integration
   s = L.addSlide(pres, 'CONTENT_LIGHT', 'Respond', 'Events and integration', 'Everything in the portal is also an API');
   code(s, MX, 1.85, 6.0, 2.35, 'Record a deployment from CI/CD', [
-    'curl -X POST https://aiops.example.co.id/api/events \\',
-    '  -H "Cookie: aiops_session=…" \\',
+    'curl -X POST https://tando.example.co.id/api/events \\',
+    '  -H "Cookie: tando_session=…" \\',
     '  -d \'{"type":"change.deployment",',
     '       "service":"payment-service",',
     '       "title":"payment-service v1.8.2"}\'',
@@ -326,8 +326,8 @@ const { H, MX, W, text, card, frame, shotRegion, iconRow, iconCircle, table, cal
   s = L.addSlide(pres, 'CONTENT_LIGHT', 'Deployment & operations', 'Deployment today', 'One Compose project behind automatic HTTPS');
   const zones = [
     ['Edge', H.tintBlue, 'Caddy :80 / :443 · Let\'s Encrypt · HTTP/3'],
-    ['Apps', H.tintMagenta, 'aiops.<domain> → portal (nginx + SPA, /api → backend)  ·  grafana.aiops.<domain> → Grafana  ·  /docs behind basic auth'],
-    ['Platform', H.tintPurple, 'FastAPI backend (aiops-data volume) · OTel Collector :4317 / :4318 · Tempo · Loki · Prometheus'],
+    ['Apps', H.tintMagenta, 'tando.<domain> → portal (nginx + SPA, /api → backend)  ·  grafana.tando.<domain> → Grafana  ·  /docs behind basic auth'],
+    ['Platform', H.tintPurple, 'FastAPI backend (tando-data volume) · OTel Collector :4317 / :4318 · Tempo · Loki · Prometheus'],
     ['Data', H.tintTeal, 'ClickHouse otel (external or bundled) · SQLite platform state · Grafana volumes'],
   ];
   zones.forEach(([t, f, d], i) => {
@@ -342,10 +342,10 @@ const { H, MX, W, text, card, frame, shotRegion, iconRow, iconCircle, table, cal
     '',
     '# deploy portal changes',
     'docker compose ... build \\',
-    '  aiops-backend aiops-frontend',
+    '  tando-backend tando-frontend',
     'docker compose ... up -d \\',
-    '  --no-build aiops-backend \\',
-    '  aiops-frontend',
+    '  --no-build tando-backend \\',
+    '  tando-frontend',
   ], { fontSize: 11 });
   callout(s, MX, 5.8, W - 2 * MX, 0.6, 'Same artifacts everywhere', 'container images and Compose files run Indosat-hosted, in your data centre or on a private-cloud VM.', { fontSize: 13 });
   s.addNotes('The live environment is a single VM with Docker Compose and Caddy. That is the right shape for a pilot. For production we add the items on the roadmap slide: high availability, SSO and Kubernetes manifests.');
@@ -413,7 +413,7 @@ const { H, MX, W, text, card, frame, shotRegion, iconRow, iconCircle, table, cal
   // 27 Close
   s = pres.addSlide({ masterName: 'COVER', sectionTitle: 'Pilot' });
   s.addShape('roundRect', { x: MX, y: 0.55, w: 2.75, h: 1.05, rectRadius: 0.12, fill: { color: H.white }, line: { color: H.white, width: 0 } });
-  s.addImage({ path: path.join(__dirname, '..', 'assets', 'tando.png'), x: MX + 0.2, y: 0.55 + (1.05 - 2.35 * 328 / 1434) / 2, w: 2.35, h: 2.35 * 328 / 1434, altText: 'Tando logo' });
+  s.addImage({ path: path.join(__dirname, '..', 'assets', 'tando.png'), x: MX + 0.2, y: 0.55 + (1.05 - 2.35 * 724 / 2172) / 2, w: 2.35, h: 2.35 * 724 / 2172, altText: 'Tando logo' });
   text(s, 'What we need from your team to start', { x: MX, y: 1.95, w: 6.4, h: 1.3, fontSize: 34, bold: true, color: H.white });
   [['Services', '2–3 services and owners to instrument'], ['Network', 'Where OTLP may flow; DNS and TLS names'], ['Environment', 'Hosted, your VM or private cloud, and sizing'],
     ['Channel', 'A chat webhook for incident notifications'], ['Security review', 'Your checklist and a test window']].forEach(([t, d], i) => {

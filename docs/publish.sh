@@ -5,7 +5,7 @@
 # Source files (.md, .pdf, deck build inputs) are never published.
 set -euo pipefail
 SRC="$(cd "$(dirname "$0")" && pwd)"
-DEST="${1:-/var/www/aiops-docs}"
+DEST="${1:-/var/www/tando-docs}"
 
 rsync -a --delete --delete-excluded \
   --exclude '*.md' --exclude '*.pdf' --exclude 'publish.sh' \

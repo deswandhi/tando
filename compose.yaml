@@ -194,7 +194,7 @@ services:
     networks:
       - demo-net
 
-  aiops-backend:
+  tando-backend:
     build: ./portal/backend
     environment:
       CLICKHOUSE_HOST: ${CLICKHOUSE_HOST:-clickhouse}
@@ -210,21 +210,23 @@ services:
       PORTAL_VIEWER_PASSWORD: ${PORTAL_VIEWER_PASSWORD:-}
       ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-}
       MASK_SENSITIVE_DATA: ${MASK_SENSITIVE_DATA:-true}
-      AIOPS_DB_PATH: /data/aiops.db
+      TANDO_DB_PATH: ${TANDO_DB_PATH:-/data/tando.db}
+      TANDO_EVALUATOR_ENABLED: ${TANDO_EVALUATOR_ENABLED:-true}
+      TANDO_EVALUATOR_INTERVAL_SECONDS: ${TANDO_EVALUATOR_INTERVAL_SECONDS:-60}
     ports:
       - "8080:8080"
     volumes:
       - cmdstan-cache:/root/.cmdstan
-      - aiops-data:/data   # monitors, incidents, SLOs, synthetics, audit (SQLite)
+      - tando-data:/data   # monitors, incidents, SLOs, synthetics, audit (SQLite)
     networks:
       - demo-net
 
-  aiops-frontend:
+  tando-frontend:
     build: ./portal/frontend
     ports:
       - "3001:80"
     depends_on:
-      - aiops-backend
+      - tando-backend
     networks:
       - demo-net
 
@@ -239,7 +241,7 @@ volumes:
   grafana-data:
   clickhouse-data:
   cmdstan-cache:
-  aiops-data:
+  tando-data:
 
 networks:
   demo-net:

@@ -13,6 +13,8 @@
 <div class="layout">
 <nav class="toc" aria-label="On this page"></nav>
 <main>
+  <div class="callout"><p><b>Repository rename, 19 December 2026.</b> Resource names, paths and endpoint examples below have been relabeled for the Tando source. They describe the intended configuration after migration; they do not prove that the existing deployment was migrated or rechecked. See <a href="guidance.html#repository-migration">repository migration</a> before running operational commands.</p></div>
+
   <div class="hero">
     <div class="eyebrow">Internal document 4 of 6</div>
     <h1>Low-level design</h1>
@@ -58,7 +60,7 @@
             <tr><td><code>components/AuthGate.tsx</code></td><td>Calls <code>/api/auth/session</code>; shows the login form on 401; logout</td></tr>
             <tr><td><code>components/Sidebar.tsx</code></td><td>17 entries in groups Overview, Observe, AI Insights, Respond, Govern; mobile drawer</td></tr>
             <tr><td><code>components/pages/*.tsx</code></td><td>Overview, Services, Traces, Logs, Metrics, Infrastructure, Synthetics, Monitors, Incidents, Events, Slos, Security, Usage</td></tr>
-            <tr><td><code>components/*.tsx</code></td><td>Original AI views: MetricForecast, AnomalyDetector, LogPatterns, TraceShapes, DependencyGraph, TelemetryCorrelation, IncidentSummarizer, AIOpsChat; StatCard, InfoOverlay</td></tr>
+            <tr><td><code>components/*.tsx</code></td><td>Original AI views: MetricForecast, AnomalyDetector, LogPatterns, TraceShapes, DependencyGraph, TelemetryCorrelation, IncidentSummarizer, TandoChat; StatCard, InfoOverlay</td></tr>
             <tr><td><code>components/ui.tsx</code></td><td>Shared UI primitives</td></tr>
             <tr><td><code>lib/api.ts</code></td><td><code>api()</code> fetch wrapper throwing <code>ApiError</code> with the server's <code>detail</code>; <code>useApi(path, deps, refreshMs)</code> hook; cached role lookup</td></tr>
             <tr><td><code>hooks/useHealthCheck.ts</code></td><td>Polls <code>/api/health</code> for the header status</td></tr>
@@ -86,7 +88,7 @@
     <p class="lead"><code>protect_api</code> in <code>main.py</code>, in order:</p>
     <ol class="steps">
       <li><b>Scope.</b> Only paths starting with <code>/api/</code>; <code>/api/auth/login</code>, <code>/session</code>, <code>/logout</code> are public.</li>
-      <li><b>Session.</b> <code>session_info()</code> reads the <code>aiops_session</code> cookie; unknown or expired → <b>401</b> “Please sign in to continue”. Expired entries are dropped.</li>
+      <li><b>Session.</b> <code>session_info()</code> reads the <code>tando_session</code> cookie; unknown or expired → <b>401</b> “Please sign in to continue”. Expired entries are dropped.</li>
       <li><b>Writes.</b> If the method is not GET/HEAD/OPTIONS: <code>check_origin()</code> requires <code>Origin</code> to be absent or equal to <code>http(s)://&lt;Host&gt;</code> → else <b>403</b>. Then a non-admin outside the three viewer POSTs → <b>403</b> “Your role is read-only”. 403s are audited.</li>
       <li><b>Handler.</b> Router validation (pydantic) → <b>422</b> on bad input.</li>
       <li><b>After.</b> <code>Cache-Control: no-store</code> on every API response; an audit row for every non-safe method except login (which audits itself, success or failure).</li>
@@ -372,9 +374,9 @@ HAVING req &gt; 0</code></pre>
         <tr><td><code>PORTAL_COOKIE_SECURE</code></td><td>backend</td><td>true</td><td>false only for local HTTP</td></tr>
         <tr><td><code>ALERT_WEBHOOK_URL</code></td><td>backend</td><td>empty</td><td>Global Slack-compatible webhook</td></tr>
         <tr><td><code>MASK_SENSITIVE_DATA</code></td><td>backend</td><td>true</td><td>Explorer masking</td></tr>
-        <tr><td><code>AIOPS_DB_PATH</code></td><td>backend</td><td>/data/aiops.db</td><td>SQLite location</td></tr>
-        <tr><td><code>AIOPS_EVALUATOR_ENABLED</code></td><td>backend</td><td>true</td><td>Not passed by compose; set in <code>environment</code> to change</td></tr>
-        <tr><td><code>AIOPS_EVALUATOR_INTERVAL_SECONDS</code></td><td>backend</td><td>60</td><td>Minimum 15; not passed by compose</td></tr>
+        <tr><td><code>TANDO_DB_PATH</code></td><td>backend</td><td>/data/tando.db</td><td>SQLite location</td></tr>
+        <tr><td><code>TANDO_EVALUATOR_ENABLED</code></td><td>backend</td><td>true</td><td>Not passed by compose; set in <code>environment</code> to change</td></tr>
+        <tr><td><code>TANDO_EVALUATOR_INTERVAL_SECONDS</code></td><td>backend</td><td>60</td><td>Minimum 15; not passed by compose</td></tr>
         <tr><td><code>OTEL_SERVICE_NAME</code>, <code>OTEL_EXPORTER_OTLP_ENDPOINT</code>, <code>OTEL_RESOURCE_ATTRIBUTES</code></td><td>demo services</td><td>per service</td><td>Standard OTel SDK variables</td></tr>
         <tr><td><code>DATABASE_URL</code>, <code>REDIS_URL</code>, <code>INVENTORY_URL</code>, <code>PAYMENT_URL</code></td><td>demo services</td><td>compose values</td><td>Service wiring</td></tr>
       </tbody>

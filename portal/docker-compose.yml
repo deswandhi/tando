@@ -2,7 +2,7 @@ version: "3.8"
 
 services:
 
-  aiops-backend:
+  tando-backend:
     build: ./backend
     ports:
       - "0.0.0.0:8080:8080"
@@ -10,27 +10,27 @@ services:
       - ../.env
     volumes:
       - cmdstan-cache:/root/.cmdstan   # persists cmdstan across rebuilds
-      - aiops-data:/data               # platform state (SQLite)
+      - tando-data:/data               # platform state (SQLite)
     restart: unless-stopped
     networks:
-      - aiops-net
+      - tando-net
 
   # ─────────────────────────────────────────
   # Serves the frontend via nginx
   # Access at http://YOUR_VM_IP:3001
   # ─────────────────────────────────────────
-  aiops-frontend:
+  tando-frontend:
     build: ./frontend
     ports:
       - "0.0.0.0:3001:80"
     restart: unless-stopped
     networks:
-      - aiops-net
+      - tando-net
 
 volumes:
   cmdstan-cache:
-  aiops-data:
+  tando-data:
 
 networks:
-  aiops-net:
+  tando-net:
     driver: bridge

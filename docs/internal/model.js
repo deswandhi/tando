@@ -6,7 +6,7 @@
 window.COMPONENTS = {
   /* ── people and external systems ── */
   browser: { name: "Portal users (browser)", type: "Actor", role: "SREs and NOC staff sign in to the Tando portal. <b>admin</b> can change monitors, incidents, SLOs and checks; <b>viewer</b> is read-only.",
-    tech: "Any modern browser", network: "HTTPS to tando.iohtechco.com and grafana.aiops.iohtechco.com" },
+    tech: "Any modern browser", network: "HTTPS to tando.iohtechco.com and grafana.tando.iohtechco.com" },
   cicd: { name: "CI/CD pipeline", type: "Actor", role: "Marks deployments and changes on the event stream with <code>POST /api/events</code> so they appear next to alerts.",
     network: "HTTPS through Caddy", config: "Needs an admin session cookie (there are no API tokens yet)." },
   letsencrypt: { name: "Let's Encrypt (ACME)", type: "External service", role: "Issues and renews the TLS certificates Caddy serves for both domains.",
@@ -23,25 +23,25 @@ window.COMPONENTS = {
     config: "<code>CLICKHOUSE_USER</code>, <code>CLICKHOUSE_PASSWORD</code>", notes: "Traffic between the VM and the external ClickHouse host leaves the Docker network. Confirm it is on a private network or firewalled to this VM only.", risk: true },
 
   /* ── edge & presentation ── */
-  caddy: { name: "Caddy reverse proxy (host)", type: "systemd service · edge", role: "Runs on the VM itself, not in Docker. Terminates TLS, compresses responses (zstd/gzip) and routes by host name: <code>tando.iohtechco.com → 127.0.0.1:13001</code> (aiops-frontend; <code>/docs/*</code> → these docs from <code>/var/www/aiops-docs</code>; <code>/docs/internal/*</code> behind basic auth), <code>grafana.aiops.iohtechco.com → 127.0.0.1:13000</code> (Grafana).",
+  caddy: { name: "Caddy reverse proxy (host)", type: "systemd service · edge", role: "Runs on the VM itself, not in Docker. Terminates TLS, compresses responses (zstd/gzip) and routes by host name: <code>tando.iohtechco.com → 127.0.0.1:13001</code> (tando-frontend; <code>/docs/*</code> → these docs from <code>/var/www/tando-docs</code>; <code>/docs/internal/*</code> behind basic auth), <code>grafana.tando.iohtechco.com → 127.0.0.1:13000</code> (Grafana).",
     tech: "Caddy v2.11.2", ports: "80, 443/tcp, 443/udp (HTTP/3) on the host", source: "/etc/caddy/Caddyfile (managed on the host, outside the repo)", data: "Certificates in /var/lib/caddy",
-    notes: "Shared with other sites on this VM (CRM and sahabat-docs.iohtechco.com). Reload with <code>sudo systemctl reload caddy</code> after <code>caddy validate</code>; a bad config affects every site." },
-  portal: { name: "Portal UI (aiops-frontend)", type: "Container · presentation", role: "Next.js 16 / React 19 app exported as static files and served by nginx. <code>/</code> is the public product homepage; <code>/login</code> is the signed-in portal. nginx also proxies <code>/api/*</code> to the backend so UI and API share one origin (required by the cookie and origin checks).",
-    tech: "Next.js 16.2 (output: export), React 19.2, Tailwind 4, Chart.js 4, lucide-react", image: "aiops-recovery/aiops-frontend:20261119-landing (built from portal/frontend, node:20-alpine → nginx:alpine)",
+    notes: "Shared with other sites on this VM (CRM and lontara.iohtechco.com). Reload with <code>sudo systemctl reload caddy</code> after <code>caddy validate</code>; a bad config affects every site." },
+  portal: { name: "Portal UI (tando-frontend)", type: "Container · presentation", role: "Next.js 16 / React 19 app exported as static files and served by nginx. <code>/</code> is the public product homepage; <code>/login</code> is the signed-in portal. nginx also proxies <code>/api/*</code> to the backend so UI and API share one origin (required by the cookie and origin checks).",
+    tech: "Next.js 16.2 (output: export), React 19.2, Tailwind 4, Chart.js 4, lucide-react", image: "tando-recovery/tando-frontend:20261119-landing (built from portal/frontend, node:20-alpine → nginx:alpine)",
     ports: "80 in container · host 127.0.0.1:13001", source: "portal/frontend/src, portal/frontend/nginx.conf",
     config: "No runtime config. API base is the relative path <code>/api</code>." },
   grafana: { name: "Grafana", type: "Container · presentation", role: "Custom dashboards and ad-hoc exploration over Prometheus, Tempo and Loki, with trace↔log↔metric links provisioned.",
-    image: "aiops-recovery/grafana:20261116 (Grafana 10.3.0)", ports: "3000 in container · host 127.0.0.1:13000", data: "Volume grafana-data", source: "observability/grafana/provisioning",
-    config: "<code>GRAFANA_ADMIN_PASSWORD</code>; anonymous access enabled with role Viewer; root URL https://grafana.aiops.iohtechco.com/",
+    image: "tando-recovery/grafana:20261116 (Grafana 10.3.0)", ports: "3000 in container · host 127.0.0.1:13000", data: "Volume grafana-data", source: "observability/grafana/provisioning",
+    config: "<code>GRAFANA_ADMIN_PASSWORD</code>; anonymous access enabled with role Viewer; root URL https://grafana.tando.iohtechco.com/",
     notes: "Anonymous Viewer access is on, and the domain is public. Anyone who can reach it can read dashboards and query telemetry.", risk: true },
 
   /* ── backend modules ── */
   platform: { name: "Tando AIOps platform", type: "System", role: "One Docker Compose deployment on a single VM: the Tando portal (UI + FastAPI backend), Grafana with Prometheus/Tempo/Loki, the OpenTelemetry Collector, and demo workloads. Telemetry is warehoused in ClickHouse.",
-    source: "compose.recovered.json (project aiops)" },
-  backend: { name: "aiops-backend", type: "Container · application", role: "FastAPI app (single uvicorn worker) serving every <code>/api/*</code> route, plus the background evaluator loop. Reads ClickHouse, keeps platform state in SQLite, calls Gemini and webhooks.",
-    tech: "Python 3.11, FastAPI 0.110, uvicorn 0.29, pydantic 2.6, clickhouse-connect 0.7, Prophet 1.1.5 + CmdStan, scikit-learn 1.3, Drain3, httpx", image: "aiops-recovery/aiops-backend:20261116 (built from portal/backend)",
-    ports: "8080 (internal only)", data: "Volumes aiops-data (/data/aiops.db), cmdstan-cache (/root/.cmdstan)", source: "portal/backend",
-    config: "CLICKHOUSE_*, GEMINI_API_KEY, PORTAL_*, ALERT_WEBHOOK_URL, MASK_SENSITIVE_DATA, AIOPS_DB_PATH",
+    source: "compose.recovered.json (project tando)" },
+  backend: { name: "tando-backend", type: "Container · application", role: "FastAPI app (single uvicorn worker) serving every <code>/api/*</code> route, plus the background evaluator loop. Reads ClickHouse, keeps platform state in SQLite, calls Gemini and webhooks.",
+    tech: "Python 3.11, FastAPI 0.110, uvicorn 0.29, pydantic 2.6, clickhouse-connect 0.7, Prophet 1.1.5 + CmdStan, scikit-learn 1.3, Drain3, httpx", image: "tando-recovery/tando-backend:20261116 (built from portal/backend)",
+    ports: "8080 (internal only)", data: "Volumes tando-data (/data/tando.db), cmdstan-cache (/root/.cmdstan)", source: "portal/backend",
+    config: "CLICKHOUSE_*, GEMINI_API_KEY, PORTAL_*, ALERT_WEBHOOK_URL, MASK_SENSITIVE_DATA, TANDO_DB_PATH",
     notes: "Must run as exactly one worker and one replica: sessions are in memory and SQLite is opened by one process." },
   mw: { name: "HTTP middleware (main.py · protect_api)", type: "Backend module", role: "Runs on every <code>/api/*</code> request: validates the session cookie, rejects cross-origin writes, enforces the viewer role (read-only except three read-only POSTs), writes the audit row for every change, and sets <code>Cache-Control: no-store</code>.",
     source: "portal/backend/main.py, auth.py", config: "Public paths: /api/auth/login, /session, /logout" },
@@ -57,7 +57,7 @@ window.COMPONENTS = {
   respond: { name: "Respond APIs", type: "Backend routers", role: "CRUD for monitors, incidents (status, assignee, notes, AI RCA), events (incl. CI/CD changes), SLOs and synthetic checks.",
     source: "routers/monitors.py, slos.py, synthetics.py" },
   evaluator: { name: "Evaluator loop", type: "Background task", role: "asyncio task started at app startup. Every 60 s (min 15 s) it runs due synthetic checks, evaluates every enabled monitor, converges alerts into incidents, sends webhooks and prunes old rows.",
-    source: "main.py · evaluator_loop, alerting.py · tick", config: "<code>AIOPS_EVALUATOR_ENABLED</code>, <code>AIOPS_EVALUATOR_INTERVAL_SECONDS</code>",
+    source: "main.py · evaluator_loop, alerting.py · tick", config: "<code>TANDO_EVALUATOR_ENABLED</code>, <code>TANDO_EVALUATOR_INTERVAL_SECONDS</code>",
     notes: "Synthetic checks are sent from the backend container, so they can reach internal service names. Monitor queries go through the read-only query guard." },
   govern: { name: "Govern APIs", type: "Backend routers", role: "Sensitive-data scanner over recent logs and span attributes, the audit trail, and data usage (rows, compression, TTL, ingestion by service and signal).",
     source: "routers/security.py, usage.py" },
@@ -67,43 +67,43 @@ window.COMPONENTS = {
   llm: { name: "LLM client", type: "Backend library", role: "<code>call_gemini()</code> posts prompts (with optional system prompt and last 6 chat turns) to Gemini. Responses shown in the UI are HTML-escaped.",
     source: "routers/chatbot.py · call_gemini, diagnostic.py · summarize", config: "<code>GEMINI_API_KEY</code>" },
   store: { name: "Platform store (store.py)", type: "Backend library", role: "Thread-safe SQLite access (one RLock, WAL journal). Holds monitors, incidents, events, SLOs, synthetic checks and results, and the audit trail. ClickHouse is never written by the portal.",
-    source: "portal/backend/store.py", config: "<code>AIOPS_DB_PATH</code> (default /data/aiops.db)" },
+    source: "portal/backend/store.py", config: "<code>TANDO_DB_PATH</code> (default /data/tando.db)" },
   notifier: { name: "Notifier", type: "Backend library", role: "Builds a Slack-compatible JSON payload (<code>text</code> + incident fields) and posts it. Success and failure are both recorded as events; a failure never stops evaluation.",
     source: "alerting.py · notify" },
   masking: { name: "Masking engine", type: "Backend library", role: "Seven regex rules: email, payment card (Luhn-checked), Indonesian NIK, phone (+62/08), bearer/API tokens, JWT, IPv4. Used to mask explorer output and by the scanner.",
     source: "portal/backend/masking.py" },
-  sqlite: { name: "SQLite aiops.db", type: "Data store", role: "Platform state on the <code>aiops-data</code> Docker volume. Synthetic results are kept 7 days; events without an incident are kept 30 days.",
+  sqlite: { name: "SQLite tando.db", type: "Data store", role: "Platform state on the <code>tando-data</code> Docker volume. Synthetic results are kept 7 days; events without an incident are kept 30 days.",
     data: "monitors, incidents, events, slos, synthetics, synthetic_results, audit", source: "store.py · SCHEMA" },
 
   /* ── telemetry ── */
   collector: { name: "OpenTelemetry Collector", type: "Container · collection", role: "Receives OTLP from the services, scrapes node-exporter every 15 s, adds <code>deployment.environment=demo</code>, batches (1 s / 1024) and fans out: traces → Tempo + ClickHouse; metrics → Prometheus exporter + ClickHouse; logs → Loki + ClickHouse.",
-    image: "aiops-recovery/otel-collector:20261116 (contrib 0.96.0)", ports: "4317 OTLP gRPC · 4318 OTLP HTTP · 8888 own metrics · 8889 Prometheus exporter (internal)",
+    image: "tando-recovery/otel-collector:20261116 (contrib 0.96.0)", ports: "4317 OTLP gRPC · 4318 OTLP HTTP · 8888 own metrics · 8889 Prometheus exporter (internal)",
     source: "observability/otel-collector/config.yaml", config: "<code>CLICKHOUSE_ENDPOINT/USER/PASSWORD</code>; exporter ttl_days 30, retry up to 300 s",
     notes: "A <code>debug</code> exporter is in all three pipelines; it writes a line per batch to the collector log." },
   nodeexp: { name: "node-exporter", type: "Container · collection", role: "Host metrics (CPU, memory, disk, network, load) read from the host's /proc, /sys and / mounted read-only, with host PID namespace.",
-    image: "aiops-recovery/node-exporter:20261116 (v1.7.0)", ports: "9100 (internal only)" },
+    image: "tando-recovery/node-exporter:20261116 (v1.7.0)", ports: "9100 (internal only)" },
   grafstores: { name: "Grafana stores", type: "Data stores", role: "Tempo (traces, 48 h block retention, generates span metrics and service graphs into Prometheus), Prometheus (scrapes collector :8889, services /metrics, Tempo; remote-write receiver on), Loki (logs, filesystem TSDB).",
-    image: "aiops-recovery/{tempo,prometheus,loki}:20261116 (2.4.0 · 2.50.0 · 2.9.0)", ports: "3200 · 9090 · 3100", data: "Volumes tempo-data, prometheus-data, loki-data (external, reused from the original project)",
+    image: "tando-recovery/{tempo,prometheus,loki}:20261116 (2.4.0 · 2.50.0 · 2.9.0)", ports: "3200 · 9090 · 3100", data: "Volumes tempo-data, prometheus-data, loki-data (external, reused from the original project)",
     notes: "Prometheus retention is the default (15 days); Loki has no retention configured, so logs grow until the disk fills." , risk: true },
   prometheus: { name: "Prometheus", type: "Container · store", role: "Metrics for Grafana. Scrapes otel-collector:8889, order/inventory/payment <code>/metrics</code> and Tempo every 15 s; receives Tempo's span-metrics via remote write.",
-    image: "aiops-recovery/prometheus:20261116 (v2.50.0)", ports: "9090", data: "prometheus-data", source: "observability/grafana/prometheus/prometheus.yml",
+    image: "tando-recovery/prometheus:20261116 (v2.50.0)", ports: "9090", data: "prometheus-data", source: "observability/grafana/prometheus/prometheus.yml",
     notes: "The payment-service scrape fails: its histogram unit <code>$</code> yields an invalid metric name." },
   tempo: { name: "Tempo", type: "Container · store", role: "Trace store for Grafana. OTLP gRPC in from the collector. Metrics generator (service-graphs, span-metrics) remote-writes to Prometheus.",
-    image: "aiops-recovery/tempo:20261116 (2.4.0)", ports: "3200 HTTP API · 4317 internal", data: "tempo-data, 48 h retention", source: "observability/grafana/tempo/config.yaml" },
+    image: "tando-recovery/tempo:20261116 (2.4.0)", ports: "3200 HTTP API · 4317 internal", data: "tempo-data, 48 h retention", source: "observability/grafana/tempo/config.yaml" },
   loki: { name: "Loki", type: "Container · store", role: "Log store for Grafana; collector pushes to <code>/loki/api/v1/push</code>. Single-binary, filesystem TSDB schema v13.",
-    image: "aiops-recovery/loki:20261116 (2.9.0)", ports: "3100", data: "loki-data", source: "observability/grafana/loki/config.yaml" },
+    image: "tando-recovery/loki:20261116 (2.9.0)", ports: "3100", data: "loki-data", source: "observability/grafana/loki/config.yaml" },
 
   /* ── demo workloads ── */
   loadgen: { name: "Load generator", type: "Container · workload", role: "Sends bursts of 3–8 orders, switching between patterns: normal, busy, degraded, payment_issues (70% forced payment failures) and quiet. Drives the demo incidents.",
-    image: "aiops-recovery/load-generator:20261116", source: "observability/load-generator/main.py", ports: "none" },
+    image: "tando-recovery/load-generator:20261116", source: "observability/load-generator/main.py", ports: "none" },
   order: { name: "order-service", type: "Container · workload", role: "<code>POST /orders</code>: checks stock with inventory-service, charges payment-service, stores the order in Postgres. Emits orders_total, order_errors_total, order_duration_seconds.",
-    tech: "FastAPI + OTel SDK (FastAPI, httpx, SQLAlchemy, logging auto-instrumentation)", image: "aiops-recovery/order-service:20261116", ports: "8000", source: "observability/order-service/main.py" },
+    tech: "FastAPI + OTel SDK (FastAPI, httpx, SQLAlchemy, logging auto-instrumentation)", image: "tando-recovery/order-service:20261116", ports: "8000", source: "observability/order-service/main.py" },
   inventory: { name: "inventory-service", type: "Container · workload", role: "<code>GET /stock/{item}</code> with a Redis cache; the <code>slow_query</code> scenario sleeps 2 s to simulate a slow DB lookup.",
-    tech: "FastAPI + OTel SDK (Redis instrumentation)", image: "aiops-recovery/inventory-service:20261116", ports: "8001", source: "observability/inventory-service/main.py" },
+    tech: "FastAPI + OTel SDK (Redis instrumentation)", image: "tando-recovery/inventory-service:20261116", ports: "8001", source: "observability/inventory-service/main.py" },
   payment: { name: "payment-service", type: "Container · workload", role: "<code>POST /charge</code>; fails when <code>fail_payment</code> is set or at a configurable random rate (<code>/demo/failure-rate</code>).",
-    tech: "FastAPI + OTel SDK", image: "aiops-recovery/payment-service:20261116-fixed (metric unit fix)", ports: "8002", source: "observability/payment-service/main.py" },
-  postgres: { name: "PostgreSQL", type: "Container · workload data", role: "Order records for order-service.", image: "aiops-recovery/postgres:20261116 (PostgreSQL 15)", ports: "5432 (internal only)", config: "demo / demo (demo credentials, internal network only)" },
-  redis: { name: "Redis", type: "Container · workload data", role: "Stock cache for inventory-service.", image: "aiops-recovery/redis:20261116 (Redis 7)", ports: "6379 (internal only)" },
+    tech: "FastAPI + OTel SDK", image: "tando-recovery/payment-service:20261116-fixed (metric unit fix)", ports: "8002", source: "observability/payment-service/main.py" },
+  postgres: { name: "PostgreSQL", type: "Container · workload data", role: "Order records for order-service.", image: "tando-recovery/postgres:20261116 (PostgreSQL 15)", ports: "5432 (internal only)", config: "demo / demo (demo credentials, internal network only)" },
+  redis: { name: "Redis", type: "Container · workload data", role: "Stock cache for inventory-service.", image: "tando-recovery/redis:20261116 (Redis 7)", ports: "6379 (internal only)" },
   services: { name: "Demo services", type: "Containers · workload", role: "order-service :8000, inventory-service :8001, payment-service :8002. Each exposes /health (synthetic checks) and /metrics (Prometheus).", ports: "8000 · 8001 · 8002 (internal only)" },
   obs: { name: "Prometheus · Loki · Tempo", type: "Containers · stores", role: "Grafana's data stores.", ports: "9090 · 3100 · 3200 · 8888 (internal only)" },
   anyhost: { name: "Any internet host", type: "Unknown client", role: "Only Caddy listens publicly (80/443). No AIOps container publishes a port on 0.0.0.0; the portal and Grafana are bound to 127.0.0.1.",
@@ -111,9 +111,9 @@ window.COMPONENTS = {
 
   /* host published ports (network view) */
   p443: { name: "Host :80 / :443", type: "Published port", role: "Intended public entry point. Caddy redirects HTTP to HTTPS and serves HTTP/3 on 443/udp.", ports: "80/tcp, 443/tcp, 443/udp" },
-  p13001: { name: "127.0.0.1:13001 → aiops-frontend:80", type: "Loopback port", role: "Caddy's upstream for tando.iohtechco.com. Not reachable from outside the VM.", ports: "127.0.0.1:13001/tcp" },
-  p13000: { name: "127.0.0.1:13000 → grafana:3000", type: "Loopback port", role: "Caddy's upstream for grafana.aiops.iohtechco.com. Not reachable from outside the VM.", ports: "127.0.0.1:13000/tcp" },
-  othersites: { name: "Other sites on this Caddy", type: "Neighbour workloads", role: "The same host Caddy also serves the CRM stack and sahabat-docs.iohtechco.com (127.0.0.1:18000). They are not part of Tando but share the edge.", notes: "A Caddyfile mistake or reload failure takes every site down together." }
+  p13001: { name: "127.0.0.1:13001 → tando-frontend:80", type: "Loopback port", role: "Caddy's upstream for tando.iohtechco.com. Not reachable from outside the VM.", ports: "127.0.0.1:13001/tcp" },
+  p13000: { name: "127.0.0.1:13000 → grafana:3000", type: "Loopback port", role: "Caddy's upstream for grafana.tando.iohtechco.com. Not reachable from outside the VM.", ports: "127.0.0.1:13000/tcp" },
+  othersites: { name: "Other sites on this Caddy", type: "Neighbour workloads", role: "The same host Caddy also serves the CRM stack and lontara.iohtechco.com (127.0.0.1:18000). They are not part of Tando but share the edge.", notes: "A Caddyfile mistake or reload failure takes every site down together." }
 };
 
 (function () {
@@ -129,11 +129,11 @@ window.COMPONENTS = {
   var arch = {
     title: "Logical architecture — layers and main dependencies",
     width: 1185, height: 752,
-    legend: [["user", "actor"], ["edge", "edge / UI"], ["app", "AIOps backend"], ["data", "data store"], ["obs", "telemetry"], ["work", "workload"], ["ext", "external"]],
+    legend: [["user", "actor"], ["edge", "edge / UI"], ["app", "Tando backend"], ["data", "data store"], ["obs", "telemetry"], ["work", "workload"], ["ext", "external"]],
     groups: [
       { x: 15, y: 10, w: 1150, h: 80, label: "Users" },
       { x: 15, y: 102, w: 1150, h: 80, label: "Edge & presentation" },
-      { x: 15, y: 194, w: 1150, h: 236, label: "AIOps backend · FastAPI", note: "single uvicorn worker · port 8080" },
+      { x: 15, y: 194, w: 1150, h: 236, label: "Tando backend · FastAPI", note: "single uvicorn worker · port 8080" },
       { x: 15, y: 442, w: 1150, h: 80, label: "Data stores & external services" },
       { x: 15, y: 534, w: 1150, h: 80, label: "Telemetry collection" },
       { x: 15, y: 626, w: 1150, h: 112, label: "Demo workloads" }
@@ -159,7 +159,7 @@ window.COMPONENTS = {
       n("masking", 5, 362, "Masking engine", "7 regex rules", "mod"),
       n("clickhouse", 1, 464, "ClickHouse otel", "external host", "data"),
       n("gemini", 2, 464, "Gemini API", "gemini-2.5-flash", "ext"),
-      n("sqlite", 3, 464, "SQLite aiops.db", "aiops-data volume", "data"),
+      n("sqlite", 3, 464, "SQLite tando.db", "tando-data volume", "data"),
       n("slack", 4, 464, "Slack webhook", "ChatOps", "ext"),
       n("grafstores", 5, 464, "Tempo · Prom · Loki", "Grafana stores", "data"),
       n("collector", 3, 556, "OTel Collector", "contrib 0.96", "obs"),
@@ -175,7 +175,7 @@ window.COMPONENTS = {
       { from: "browser", to: "caddy", label: "HTTPS 443", labelAt: [262, 100] },
       { from: "cicd", to: "caddy", fromPt: [685, 80], via: [[685, 96], [170, 96]], toPt: [170, 124], label: "POST /api/events", labelAt: [520, 92] },
       { from: "caddy", to: "portal" },
-      { from: "caddy", to: "grafana", fromPt: [185, 172], via: [[185, 187], [cx(5), 187]], toPt: [cx(5), 172], label: "grafana.aiops.*", labelAt: [820, 183] },
+      { from: "caddy", to: "grafana", fromPt: [185, 172], via: [[185, 187], [cx(5), 187]], toPt: [cx(5), 172], label: "grafana.tando.*", labelAt: [820, 183] },
       { from: "portal", to: "mw", fromPt: [cx(1), 172], toPt: [cx(1), 222], label: "/api/* proxy", labelAt: [cx(1) + 46, 200] },
       { from: "mw", to: "authapi", fromPt: [cx(0), 256], toPt: [cx(0), 276] },
       { from: "mw", to: "observe", fromPt: [cx(1), 256], toPt: [cx(1), 276] },
@@ -222,8 +222,8 @@ window.COMPONENTS = {
     ] },
     page: { title: "Portal request", intro: "What happens when a signed-in user opens Observe → Services (APM).", steps: [
       { t: "Browser to Caddy", d: "The SPA calls <code>GET /api/apm/services?minutes=60</code> on the same origin. Caddy terminates TLS for tando.iohtechco.com.", nodes: ["browser", "caddy"], edges: ["browser>caddy"] },
-      { t: "Caddy to nginx", d: "Caddy (on the host) reverse-proxies to <code>127.0.0.1:13001</code>, which Docker forwards to <code>aiops-frontend:80</code>. nginx serves static files for everything except <code>/api/</code>, which it proxies to <code>aiops-backend:8080</code>.", nodes: ["caddy", "portal"], edges: ["caddy>portal"] },
-      { t: "Middleware checks", d: "<code>protect_api</code> looks up the <code>aiops_session</code> cookie (401 if missing/expired). For non-GET requests it also checks the Origin header and the role (403 for viewers).", nodes: ["portal", "mw", "session", "authapi"], edges: ["portal>mw", "mw>authapi", "authapi>session"] },
+      { t: "Caddy to nginx", d: "Caddy (on the host) reverse-proxies to <code>127.0.0.1:13001</code>, which Docker forwards to <code>tando-frontend:80</code>. nginx serves static files for everything except <code>/api/</code>, which it proxies to <code>tando-backend:8080</code>.", nodes: ["caddy", "portal"], edges: ["caddy>portal"] },
+      { t: "Middleware checks", d: "<code>protect_api</code> looks up the <code>tando_session</code> cookie (401 if missing/expired). For non-GET requests it also checks the Origin header and the role (403 for viewers).", nodes: ["portal", "mw", "session", "authapi"], edges: ["portal>mw", "mw>authapi", "authapi>session"] },
       { t: "Router builds a guarded query", d: "The APM router builds the requests rollup (one row per trace × service; a request fails if any span of that service in the trace errored) and calls <code>ro_rows</code> with bound parameters.", nodes: ["mw", "observe", "guard"], edges: ["mw>observe", "observe>guard"] },
       { t: "ClickHouse executes read-only", d: "The query runs over HTTP 8123 with <code>readonly=1</code>, 20 s time limit and 10 000-row cap.", nodes: ["guard", "clickhouse"], edges: ["guard>clickhouse"] },
       { t: "Response", d: "The JSON goes back with <code>Cache-Control: no-store</code>. GET requests are not audited; every write is. The Overview page refreshes these calls every 30–60 s.", nodes: ["browser", "caddy", "portal", "mw", "observe"], edges: ["browser>caddy", "caddy>portal", "portal>mw", "mw>observe"] }
@@ -243,7 +243,7 @@ window.COMPONENTS = {
       { t: "Narrate with Gemini (optional)", d: "If a key is set, the incident, the last 30 timeline events and the evidence are sent to Gemini for a 250-word RCA. Any provider error keeps the rule-based text.", nodes: ["respond", "llm", "gemini"], edges: ["respond>llm", "llm>gemini"] },
       { t: "Store", d: "The summary is saved on the incident and an <code>incident.rca</code> event is added to its timeline.", nodes: ["respond", "store", "sqlite"], edges: ["respond>store", "store>sqlite"] }
     ] },
-    chat: { title: "AIOps chat (NL→SQL)", intro: "A user asks a question in plain language; viewers may use this.", steps: [
+    chat: { title: "Tando chat (NL→SQL)", intro: "A user asks a question in plain language; viewers may use this.", steps: [
       { t: "Question", d: "<code>POST /api/chatbot/chat</code> with the message and up to 6 previous turns.", nodes: ["browser", "caddy", "portal", "mw", "ai"], edges: ["browser>caddy", "caddy>portal", "portal>mw", "mw>ai"] },
       { t: "Generate SQL", d: "The system prompt describes the otel schema. Gemini replies with an explanation and a <code>```sql</code> block.", nodes: ["ai", "llm", "gemini"], edges: ["ai>llm", "llm>gemini"] },
       { t: "Validate and run read-only", d: "<code>validate_select</code> accepts a single SELECT/WITH without DDL/DML keywords or table functions; it then runs with readonly=1 and limits. Invalid SQL is shown but not executed.", nodes: ["ai", "guard", "clickhouse"], edges: ["ai>guard", "guard>clickhouse"] },
@@ -255,7 +255,7 @@ window.COMPONENTS = {
       { t: "Store and show", d: "The event is stored with source <code>user</code>/CI and appears in Respond → Events next to alerts, so responders can correlate changes with incidents.", nodes: ["respond", "store", "sqlite"], edges: ["respond>store", "store>sqlite"] }
     ] },
     grafana: { title: "Grafana query", intro: "Dashboards and Explore use the Grafana stores, not ClickHouse.", steps: [
-      { t: "Open Grafana", d: "grafana.aiops.iohtechco.com via Caddy. Anonymous users get the Viewer role; admins sign in.", nodes: ["browser", "caddy", "grafana"], edges: ["browser>caddy", "caddy>grafana"] },
+      { t: "Open Grafana", d: "grafana.tando.iohtechco.com via Caddy. Anonymous users get the Viewer role; admins sign in.", nodes: ["browser", "caddy", "grafana"], edges: ["browser>caddy", "caddy>grafana"] },
       { t: "Query the stores", d: "PromQL to Prometheus, TraceQL/ID lookups to Tempo, LogQL to Loki. Provisioned links jump trace → logs, trace → metrics, metric exemplar → trace, log → trace.", nodes: ["grafana", "grafstores"], edges: ["grafana>grafstores"] }
     ] }
   };
@@ -307,7 +307,7 @@ window.COMPONENTS = {
     legend: [["user", "client"], ["edge", "edge / UI"], ["app", "AIOps"], ["data", "store"], ["obs", "telemetry"], ["work", "workload"], ["ext", "external"]],
     groups: [
       { x: 10, y: 30, w: 175, h: 560, label: "Internet" },
-      { x: 200, y: 30, w: 760, h: 560, label: "VM · host Caddy + Docker", note: "compose project aiops · network aiops_demo-net" },
+      { x: 200, y: 30, w: 760, h: 560, label: "VM · host Caddy + Docker", note: "compose project tando · network tando_demo-net" },
       { x: 975, y: 30, w: 195, h: 560, label: "External" }
     ],
     nodes: [
@@ -315,8 +315,8 @@ window.COMPONENTS = {
       { id: "browser", x: 20, y: 160, w: 155, h: SH, label: "Browsers", sub: "admin · viewer", kind: "user" },
       { id: "cicd", x: 20, y: 250, w: 155, h: SH, label: "CI/CD", sub: "events API", kind: "user" },
       c("caddy", 0, 0, "Caddy (host)", "systemd · v2.11.2", "edge"),
-      c("portal", 1, 0, "aiops-frontend", "nginx:alpine + Next", "edge"),
-      c("backend", 2, 0, "aiops-backend", "python:3.11 FastAPI", "app"),
+      c("portal", 1, 0, "tando-frontend", "nginx:alpine + Next", "edge"),
+      c("backend", 2, 0, "tando-backend", "python:3.11 FastAPI", "app"),
       c("grafana", 1, 2, "grafana", "grafana:10.3.0", "edge"),
       c("prometheus", 2, 1, "prometheus", "v2.50.0", "data"),
       c("tempo", 2, 2, "tempo", "2.4.0", "data"),
@@ -374,7 +374,7 @@ window.COMPONENTS = {
     groups: [
       { x: 10, y: 30, w: 180, h: 450, label: "Internet" },
       { x: 200, y: 30, w: 770, h: 450, label: "GCE VM crm-ai-beta-jumper", note: "35.219.90.43 · only Caddy listens publicly" },
-      { x: 400, y: 56, w: 560, h: 412, label: "Docker bridge aiops_demo-net", note: "no ports on 0.0.0.0" },
+      { x: 400, y: 56, w: 560, h: 412, label: "Docker bridge tando_demo-net", note: "no ports on 0.0.0.0" },
       { x: 985, y: 30, w: 185, h: 450, label: "Egress targets" }
     ],
     nodes: [
@@ -386,9 +386,9 @@ window.COMPONENTS = {
       p("p13001", 2, "127.0.0.1:13001", "obs"),
       p("p13000", 3, "127.0.0.1:13000", "obs"),
       p("othersites", 5, "Other sites", "work"),
-      k("portal", 2, "aiops-frontend", "nginx :80", "app"),
+      k("portal", 2, "tando-frontend", "nginx :80", "app"),
       k("grafana", 3, "grafana", ":3000", "app"),
-      k("backend", 1, "aiops-backend", "uvicorn :8080", "app"),
+      k("backend", 1, "tando-backend", "uvicorn :8080", "app"),
       k("collector", 4, "otel-collector", "OTLP :4317", "app"),
       k("obs", 5, "prometheus·loki·tempo", "internal", "app"),
       k("services", 6, "demo services", "order·inventory·payment", "app"),

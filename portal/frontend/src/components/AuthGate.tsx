@@ -82,7 +82,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
     </section>
     <section className="login-form-panel" aria-labelledby="login-title">
       <div className="login-form-content">
-        <div className="tando-logo-frame login-product-logo"><img src="/tando-logo.png" alt="Tando" width="2167" height="725" /></div>
+        <div className="tando-logo-frame login-product-logo"><img src="/tando-logo.png" alt="Tando" width="2172" height="724" /></div>
         <div className="login-lock"><LockKeyhole size={25} aria-hidden="true" /></div>
         <p className="login-eyebrow">YOUR OPERATIONS WORKSPACE</p>
         <h2 id="login-title">Welcome to Tando.</h2>

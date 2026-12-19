@@ -23,10 +23,10 @@ class Settings(BaseSettings):
     portal_viewer_password: str = ""
 
     # Platform state (monitors, incidents, SLOs, synthetics, audit)
-    aiops_db_path: str = "/data/aiops.db"
+    tando_db_path: str = "/data/tando.db"
     # Background monitor + synthetic check evaluation loop
-    aiops_evaluator_enabled: bool = True
-    aiops_evaluator_interval_seconds: int = 60
+    tando_evaluator_enabled: bool = True
+    tando_evaluator_interval_seconds: int = 60
     # Default Slack-compatible webhook for incident notifications
     alert_webhook_url: str = ""
     # Mask sensitive data (emails, cards, IDs, tokens) in explorer output

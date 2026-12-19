@@ -70,7 +70,7 @@ const STEPS = {
     await shot('diagnostic-summary');
   },
   async chat(page, shot) {
-    await nav(page, 'AIOps Chat');
+    await nav(page, 'Tando Chat');
     const box = page.getByPlaceholder(/Ask anything/);
     await box.fill('Which service had the most errors in the last hour?');
     await box.press('Enter');

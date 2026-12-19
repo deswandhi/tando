@@ -181,7 +181,7 @@ function code(s, x, y, w, h, title, lines, o = {}) {
 async function cover(pres, o) {
   const s = pres.addSlide({ masterName: 'COVER', sectionTitle: o.section });
   s.addShape('roundRect', { x: MX, y: 0.55, w: 2.75, h: 1.05, rectRadius: 0.12, fill: { color: H.white }, line: { color: H.white, width: 0 } });
-  s.addImage({ path: path.join(ASSETS, 'tando.png'), x: MX + 0.2, y: 0.55 + (1.05 - 2.35 * 328 / 1434) / 2, w: 2.35, h: 2.35 * 328 / 1434, altText: 'Tando logo' });
+  s.addImage({ path: path.join(ASSETS, 'tando.png'), x: MX + 0.2, y: 0.55 + (1.05 - 2.35 * 724 / 2172) / 2, w: 2.35, h: 2.35 * 724 / 2172, altText: 'Tando logo' });
   text(s, o.title, { x: MX, y: 1.95, w: 6.0, h: 1.9, fontSize: 38, bold: true, color: H.white, valign: 'top', fontFace: 'Calibri' });
   text(s, o.sub, { x: MX, y: 4.1, w: 5.9, h: 1.0, fontSize: 16, color: 'C9D6EE' });
   let cx = MX;

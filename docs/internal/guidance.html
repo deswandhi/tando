@@ -13,10 +13,12 @@
 <div class="layout">
 <nav class="toc" aria-label="On this page"></nav>
 <main>
+  <div class="callout"><p><b>Repository rename, 19 December 2026.</b> Resource names, paths and endpoint examples below have been relabeled for the Tando source. They describe the intended configuration after migration; they do not prove that the existing deployment was migrated or rechecked. See <a href="guidance.html#repository-migration">repository migration</a> before running operational commands.</p></div>
+
   <div class="hero">
     <div class="eyebrow">Internal document 5 of 6</div>
     <h1>Guidance</h1>
-    <p>Practical instructions: run it locally, deploy and update the host, operate it day to day, use it to handle an incident, onboard a new service, troubleshoot, and harden it. Commands assume the repository root (<code>~/aiops</code> on the host).</p>
+    <p>Practical instructions: run it locally, deploy and update the host, operate it day to day, use it to handle an incident, onboard a new service, troubleshoot, and harden it. Commands assume the repository root (<code>~/tando</code> on the host).</p>
   </div>
 
   <section class="doc" id="local">
@@ -33,32 +35,32 @@
     <h2>Deploy and update the host</h2>
     <div class="tabs" id="deployTabs">
       <div class="tabpanel" data-label="Check status">
-<pre><code>cd /home/wandhi/aiops
-alias dc='docker compose -p aiops -f compose.recovered.json'
+<pre><code>cd /home/wandhi/tando
+alias dc='docker compose -p tando -f compose.recovered.json'
 dc ps
-dc logs --tail=100 aiops-backend
+dc logs --tail=100 tando-backend
 systemctl status caddy</code></pre>
-        <p class="sm">The live stack runs from <code>compose.recovered.json</code> (project <code>aiops</code>) on VM <code>crm-ai-beta-jumper</code>. The host Caddy is a systemd service, not a container. Background is in <code>RECOVERY.md</code>.</p>
+        <p class="sm">The live stack runs from <code>compose.recovered.json</code> (project <code>tando</code>) on VM <code>crm-ai-beta-jumper</code>. The host Caddy is a systemd service, not a container. Background is in <code>RECOVERY.md</code>.</p>
       </div>
       <div class="tabpanel" data-label="Ship portal changes">
-        <p>Images are pinned to <code>aiops-recovery/*</code> tags and the stack starts with <code>--no-build --pull never</code>. To ship a change, build a new tag, point the service at it, and recreate only that service:</p>
+        <p>Images are pinned to <code>tando-recovery/*</code> tags and the stack starts with <code>--no-build --pull never</code>. To ship a change, build a new tag, point the service at it, and recreate only that service:</p>
 <pre><code># frontend (example from 19 Nov 2026)
 cd portal/frontend
-docker build -t aiops-recovery/aiops-frontend:YYYYMMDD-name .
-# edit the aiops-frontend "image" in compose.recovered.json, then:
-cd /home/wandhi/aiops
-dc up -d --no-build --pull never aiops-frontend
+docker build -t tando-recovery/tando-frontend:YYYYMMDD-name .
+# edit the tando-frontend "image" in compose.recovered.json, then:
+cd /home/wandhi/tando
+dc up -d --no-build --pull never tando-frontend
 
 # backend: same pattern from portal/backend (reuses cached Prophet/CmdStan layers)
-docker build -t aiops-recovery/aiops-backend:YYYYMMDD-name portal/backend
-dc up -d --no-build --pull never aiops-backend</code></pre>
+docker build -t tando-recovery/tando-backend:YYYYMMDD-name portal/backend
+dc up -d --no-build --pull never tando-backend</code></pre>
         <p><b>Rollback:</b> put the previous tag back in <code>compose.recovered.json</code> and run the same <code>up</code> command. Keep old tags until the new one has been checked.</p>
         <div class="callout warn"><p>Recreating the backend signs everyone out (in-memory sessions). Pick a quiet moment, and announce it if people are on call.</p></div>
         <p>Before shipping backend changes: <code>cd portal/backend &amp;&amp; python -m unittest test_auth test_platform</code>. For frontend: <code>cd portal/frontend &amp;&amp; npm run lint &amp;&amp; npm run build</code>.</p>
       </div>
       <div class="tabpanel" data-label="Update these docs">
-        <p>Caddy serves <code>/docs/</code> from <code>/var/www/aiops-docs</code>. After editing <code>docs/</code>, publish with:</p>
-<pre><code>/home/wandhi/aiops/docs/publish.sh</code></pre>
+        <p>Caddy serves <code>/docs/</code> from <code>/var/www/tando-docs</code>. After editing <code>docs/</code>, publish with:</p>
+<pre><code>/home/wandhi/tando/docs/publish.sh</code></pre>
         <ul>
           <li><b>Public</b> (<code>/docs/</code>): <code>index.html</code>, <code>capabilities.html</code>, <code>user-guide.html</code>, <code>resources.html</code>, screens and the sales deck. Never put hostnames, IPs, ports, image tags or risks here.</li>
           <li><b>Internal</b> (<code>/docs/internal/</code>, basic auth user <code>docs</code>): everything in <code>docs/internal/</code>, including the diagram model and the technical deck.</li>
@@ -68,7 +70,7 @@ dc up -d --no-build --pull never aiops-backend</code></pre>
       <div class="tabpanel" data-label="Caddy and TLS">
         <ol>
           <li>Back up first: <code>sudo cp -p /etc/caddy/Caddyfile /etc/caddy/Caddyfile.bak-$(date +%Y%m%d)</code>.</li>
-          <li>Edit <code>/etc/caddy/Caddyfile</code>. It also serves the CRM sites and <code>sahabat-docs.iohtechco.com</code>.</li>
+          <li>Edit <code>/etc/caddy/Caddyfile</code>. It also serves the CRM sites and <code>lontara.iohtechco.com</code>.</li>
           <li><code>sudo caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile</code>, then <code>sudo systemctl reload caddy</code>.</li>
           <li><code>/docs/internal/*</code> is protected by <code>basic_auth</code> (user <code>docs</code>, hash from <code>DOCS_PASSWORD_HASH</code> in <code>.env</code>). Write bcrypt hashes in the Caddyfile with single <code>$</code> signs. The <code>$$</code> escaping is only for Compose files; Caddy rejects a doubled hash and every login fails with 401.</li>
         </ol>
@@ -80,7 +82,7 @@ dc up -d --no-build --pull never aiops-backend</code></pre>
       <div class="tabpanel" data-label="Change config / secrets">
         <ol>
           <li>Environment values live inline in <code>compose.recovered.json</code> (not in git). <code>.env</code> is only used by the source Compose files.</li>
-          <li>Recreate the containers that read the value, e.g. <code>dc up -d --no-build --pull never aiops-backend</code> for portal credentials, webhook, Gemini key; <code>otel-collector</code> for ClickHouse credentials.</li>
+          <li>Recreate the containers that read the value, e.g. <code>dc up -d --no-build --pull never tando-backend</code> for portal credentials, webhook, Gemini key; <code>otel-collector</code> for ClickHouse credentials.</li>
           <li><code>GRAFANA_ADMIN_PASSWORD</code> only applies to a fresh grafana-data volume; change an existing password in Grafana or with <code>grafana cli admin reset-admin-password</code>.</li>
         </ol>
       </div>
@@ -97,7 +99,7 @@ dc up -d --no-build --pull never aiops-backend</code></pre>
         <tr><td>Containers up</td><td><code>dc ps</code></td><td>14 running</td></tr>
         <tr><td>Public pages</td><td><code>curl -sI https://tando.iohtechco.com/</code> and <code>/login</code></td><td>200 for both; also <code>/docs/</code> (public)</td></tr>
         <tr><td>Portal backend + ClickHouse</td><td>Portal header status, or signed in: <code>/api/health</code></td><td><code>{"api":"ok","clickhouse":"ok"}</code></td></tr>
-        <tr><td>Backend alive (no login)</td><td><code>docker exec aiops-aiops-backend-1 python -c "import urllib.request;print(urllib.request.urlopen('http://localhost:8080/').read())"</code></td><td>JSON with <code>"version":"2.0.0"</code></td></tr>
+        <tr><td>Backend alive (no login)</td><td><code>docker exec tando-tando-backend-1 python -c "import urllib.request;print(urllib.request.urlopen('http://localhost:8080/').read())"</code></td><td>JSON with <code>"version":"2.0.0"</code></td></tr>
         <tr><td>Collector exporting</td><td>Grafana → Explore → Prometheus: <code>otelcol_exporter_sent_spans</code> and <code>otelcol_exporter_send_failed_spans</code></td><td>sent grows; send_failed flat</td></tr>
         <tr><td>Evaluator running</td><td>Respond → Monitors: <i>last evaluated</i> within ~60 s</td><td>No monitors stuck in <code>error</code></td></tr>
         <tr><td>Disk</td><td><code>df -h /</code>; <code>docker system df -v</code></td><td>&lt; 80% (it was 26% of 388 GB on 19 Nov 2026; Loki has no retention)</td></tr>
@@ -109,13 +111,13 @@ dc up -d --no-build --pull never aiops-backend</code></pre>
     <h3 id="backup">Backup and restore</h3>
     <p>The only state that cannot be rebuilt is the portal store (monitors, incidents, SLOs, checks, audit) and Grafana's own data. Telemetry is short-lived by design.</p>
 <pre><code># consistent online copy of the SQLite store
-dc exec aiops-backend python -c "import sqlite3; s=sqlite3.connect('/data/aiops.db'); d=sqlite3.connect('/data/aiops-backup.db'); s.backup(d); d.close()"
-docker cp aiops-aiops-backend-1:/data/aiops-backup.db ./aiops-$(date +%F).db
+dc exec tando-backend python -c "import sqlite3; s=sqlite3.connect('/data/tando.db'); d=sqlite3.connect('/data/tando-backup.db'); s.backup(d); d.close()"
+docker cp tando-tando-backend-1:/data/tando-backup.db ./tando-$(date +%F).db
 
 # restore: stop the backend, copy back, start
-dc stop aiops-backend
-docker cp ./aiops-YYYY-MM-DD.db aiops-aiops-backend-1:/data/aiops.db
-dc start aiops-backend</code></pre>
+dc stop tando-backend
+docker cp ./tando-YYYY-MM-DD.db tando-tando-backend-1:/data/tando.db
+dc start tando-backend</code></pre>
     <p class="sm">Grafana: back up the <code>grafana-otel-demo_grafana-data</code> volume, or export dashboards as JSON into <code>observability/grafana/provisioning/dashboards/</code>.</p>
 
     <h3 id="defaults">Seeded defaults</h3>
@@ -160,12 +162,12 @@ dc start aiops-backend</code></pre>
 
     <h3 id="cicd">Recording deployments from CI/CD</h3>
 <pre><code>BASE=https://tando.iohtechco.com
-curl -sS -c /tmp/aiops.jar -H 'Content-Type: application/json' \
+curl -sS -c /tmp/tando.jar -H 'Content-Type: application/json' \
   -d "{\"username\":\"$PORTAL_USERNAME\",\"password\":\"$PORTAL_PASSWORD\"}" $BASE/api/auth/login
-curl -sS -b /tmp/aiops.jar -H 'Content-Type: application/json' \
+curl -sS -b /tmp/tando.jar -H 'Content-Type: application/json' \
   -d '{"type":"change.deployment","title":"order-service 1.4.2","service":"order-service","message":"commit abc123"}' \
   $BASE/api/events
-curl -sS -b /tmp/aiops.jar -X POST $BASE/api/auth/logout</code></pre>
+curl -sS -b /tmp/tando.jar -X POST $BASE/api/auth/logout</code></pre>
     <p class="sm">Uses the admin account (there are no API tokens yet). Keep the credentials in the CI secret store; logins and the event are audited.</p>
   </section>
 
@@ -194,10 +196,10 @@ OTEL_RESOURCE_ATTRIBUTES=service.version=1.0.0,deployment.environment=prod</code
     <details class="acc"><summary>“Too many attempts. Try again in five minutes.”<span class="sub">auth · 429</span></summary><div class="acc-body">
       <p>10 attempts per 5 minutes per client address, and behind nginx every user shares one address. Wait five minutes, or restart the backend (signs everyone out).</p></div></details>
     <details class="acc"><summary>“Portal login is not configured” (503)<span class="sub">auth</span></summary><div class="acc-body">
-      <p><code>PORTAL_USERNAME</code> or <code>PORTAL_PASSWORD</code> is empty in the backend environment. Set them in <code>.env</code> and recreate <code>aiops-backend</code>.</p></div></details>
+      <p><code>PORTAL_USERNAME</code> or <code>PORTAL_PASSWORD</code> is empty in the backend environment. Set them in <code>.env</code> and recreate <code>tando-backend</code>.</p></div></details>
     <details class="acc"><summary>Everyone was signed out<span class="sub">auth</span></summary><div class="acc-body"><p>The backend restarted or was recreated. Sessions are in memory by design.</p></div></details>
     <details class="acc"><summary>Pages show errors or are empty; health shows ClickHouse error<span class="sub">data</span></summary><div class="acc-body">
-      <ol><li>From the VM: <code>dc exec aiops-backend python -c "import db; print(db.query_scalar('SELECT 1'))"</code>.</li>
+      <ol><li>From the VM: <code>dc exec tando-backend python -c "import db; print(db.query_scalar('SELECT 1'))"</code>.</li>
       <li>Check <code>CLICKHOUSE_HOST</code> / credentials in <code>.env</code>, and that the ClickHouse host's firewall allows 8123 from this VM.</li>
       <li>If ClickHouse is up but tables are empty, check the collector (next item).</li></ol></div></details>
     <details class="acc"><summary>No new telemetry in the portal, Grafana is fine<span class="sub">collector</span></summary><div class="acc-body">
@@ -216,7 +218,7 @@ OTEL_RESOURCE_ATTRIBUTES=service.version=1.0.0,deployment.environment=prod</code
       <p>The generated SQL failed the guard (not a single SELECT, or contained a forbidden keyword). Rephrase the question. Test SQL in the <a href="lld.html#guard">guard tester</a>.</p></div></details>
     <details class="acc"><summary>Forecast says “Not enough historical data”<span class="sub">AI</span></summary><div class="acc-body"><p>Needs ≥ 10 five-minute points. Wait, or check that node-exporter/order metrics are arriving. Anomalies need ≥ 20 joined one-minute points.</p></div></details>
     <details class="acc"><summary>Forecasts are slow and other pages lag<span class="sub">performance</span></summary><div class="acc-body"><p>Prophet fits are CPU-heavy on 2 vCPUs and share the single backend process. Avoid running several forecasts at once; consider a bigger VM or moving AI jobs to a worker.</p></div></details>
-    <details class="acc"><summary>My backend change is not live<span class="sub">deploy</span></summary><div class="acc-body"><p>The overlay uses <code>--no-build</code> and a pinned image. Run <code>dc build aiops-backend</code> then <code>dc up -d --no-build aiops-backend</code>.</p></div></details>
+    <details class="acc"><summary>My backend change is not live<span class="sub">deploy</span></summary><div class="acc-body"><p>The overlay uses <code>--no-build</code> and a pinned image. Run <code>dc build tando-backend</code> then <code>dc up -d --no-build tando-backend</code>.</p></div></details>
     <details class="acc"><summary>HTTPS certificate errors<span class="sub">edge</span></summary><div class="acc-body"><p>Both DNS names must resolve to 35.219.90.43 and 80/443 must be reachable from the internet. <code>dc logs proxy</code> shows ACME errors; repeated failures can hit Let's Encrypt rate limits.</p></div></details>
     <details class="acc"><summary>SLO shows partial coverage<span class="sub">SLO</span></summary><div class="acc-body"><p>The live ClickHouse TTL is 3 days; longer windows have partial data. Lower the window or change the table TTL in ClickHouse (the collector's <code>ttl_days: 30</code> does not alter existing tables).</p></div></details>
     <details class="acc"><summary>Prometheus target payment-service is down<span class="sub">known issue</span></summary><div class="acc-body"><p><code>ValueError: Invalid metric name: payment_amount_dollars_$</code>. Change the histogram unit from <code>"$"</code> to <code>"USD"</code> in <code>observability/payment-service/main.py</code> and rebuild that image. OTLP data is unaffected.</p></div></details>
@@ -237,10 +239,10 @@ OTEL_RESOURCE_ATTRIBUTES=service.version=1.0.0,deployment.environment=prod</code
       <label class="check" data-id="restart"><input type="checkbox"><span class="ct"><b>Add <code>restart: unless-stopped</code></b> to every service so the stack survives reboots. <i>Done on the current host (16 Nov 2026).</i></span></label>
       <label class="check" data-id="secrets"><input type="checkbox"><span class="ct"><b>Strong, unique secrets</b>; rotate any that were ever shared. The live values are inline in <code>compose.recovered.json</code>: keep it mode 600 and out of git.</span></label>
       <label class="check" data-id="loki"><input type="checkbox"><span class="ct"><b>Set Loki retention</b> and confirm Prometheus retention to cap disk use.</span></label>
-      <label class="check" data-id="backup"><input type="checkbox"><span class="ct"><b>Schedule backups</b> of <code>aiops.db</code> and Grafana data off the VM.</span></label>
+      <label class="check" data-id="backup"><input type="checkbox"><span class="ct"><b>Schedule backups</b> of <code>tando.db</code> and Grafana data off the VM.</span></label>
       <label class="check" data-id="llm"><input type="checkbox"><span class="ct"><b>Decide the LLM data policy</b>: what telemetry may go to Gemini; mask before prompting if needed.</span></label>
       <label class="check" data-id="sso"><input type="checkbox"><span class="ct"><b>Plan SSO (OIDC) and per-user accounts</b> to replace the shared admin/viewer logins.</span></label>
-      <label class="check" data-id="pins"><input type="checkbox"><span class="ct"><b>Pin image tags</b> to digests or versions for repeatable builds. <i>Running images are pinned to <code>aiops-recovery/*</code> tags; the Dockerfiles still use floating bases such as <code>nginx:alpine</code>.</i></span></label>
+      <label class="check" data-id="pins"><input type="checkbox"><span class="ct"><b>Pin image tags</b> to digests or versions for repeatable builds. <i>Running images are pinned to <code>tando-recovery/*</code> tags; the Dockerfiles still use floating bases such as <code>nginx:alpine</code>.</i></span></label>
       <label class="check" data-id="selfobs"><input type="checkbox"><span class="ct"><b>Monitor the platform itself</b>: alert on collector send failures, disk usage, certificate expiry and backend health from outside the VM.</span></label>
     </div>
   </section>
@@ -262,6 +264,8 @@ OTEL_RESOURCE_ATTRIBUTES=service.version=1.0.0,deployment.environment=prod</code
   </section>
 
   <div class="footer">← <a href="lld.html">Low-level design</a> · Next: <a href="engineering.html">Engineering notes →</a></div>
+
+<section id="repository-migration"><h2>Repository migration</h2><p>The repository is now <code>deswandhi/tando</code>. The existing resolved Compose configuration, SQLite database, volumes, network, host Caddy and monitoring integrations require a coordinated migration. Back up the actual installation, map existing storage explicitly, preserve the old database filename or copy it consistently with writers stopped, and set <code>TANDO_DB_PATH</code> to that preserved file. Update service keys, environment settings, upstreams and scripts together; build the new images before using <code>--no-build</code>. The <code>tando_session</code> cookie requires signing in again.</p><p>The shared VM also hosts Lontara. Merge application-specific Caddy changes into the current host file and validate before reload. Renamed Grafana DNS, publication paths and image tags are proposed until verified. No production changes were made by the source rename. The complete mapping and rollback checklist are in <code>docs/repository-rename-tando.md</code> in the source repository; historical recovery and release reports retain their recorded identifiers.</p></section>
 </main>
 </div>
 <script>

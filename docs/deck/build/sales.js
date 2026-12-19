@@ -80,7 +80,7 @@ const { H, MX, W, text, card, frame, shotRegion, iconRow, iconCircle, table, cal
     text(s, items.map((it, k) => ({ text: it, options: { bullet: true, breakLine: k < items.length - 1 } })), { x: x + 0.2, y: 2.45, w: w - 0.3, h: 2.1, fontSize: 13, color: '33415C', paraSpaceAfter: 5 });
     if (i < 4) text(s, '›', { x: x + w - 0.02, y: 3.0, w: 0.22, h: 0.4, fontSize: 18, color: H.muted, align: 'center' });
   });
-  [['Govern', 'Masking · roles · audit trail · data usage', H.navy2, '7FD8CF'], ['Observe the platform', 'Grafana dashboards · health checks · OpenAPI', H.navy2, '7FD8CF'], ['Ask', 'AIOps Chat in natural language', H.magenta, 'FFFFFF']]
+  [['Govern', 'Masking · roles · audit trail · data usage', H.navy2, '7FD8CF'], ['Observe the platform', 'Grafana dashboards · health checks · OpenAPI', H.navy2, '7FD8CF'], ['Ask', 'Tando Chat in natural language', H.magenta, 'FFFFFF']]
     .forEach(([t, d, f, tc], i) => {
       const x = MX + i * 4.1, w = 3.9;
       s.addShape('roundRect', { x, y: 4.95, w, h: 0.95, rectRadius: 0.08, fill: { color: f }, line: { color: f, width: 0 } });
@@ -147,7 +147,7 @@ const { H, MX, W, text, card, frame, shotRegion, iconRow, iconCircle, table, cal
   s.addNotes('Incident 4048 on the live platform: payment error rate at 36.7 percent. The analysis found HTTP 402 Payment Required errors from the gateway. The evidence is computed from traces and logs; the language model only narrates it, so the answer is grounded and still works when no model is configured.');
 
   // 11 Chat
-  await tour('AIOps Chat', 'Ask about your systems in plain language', 'chat-answer.jpg', 'AI Insights › AIOps Chat', [
+  await tour('Tando Chat', 'Ask about your systems in plain language', 'chat-answer.jpg', 'AI Insights › Tando Chat', [
     ['LuMessageSquareCode', 'magenta', 'Natural language to SQL', 'Questions become one validated query over traces, logs and metrics.'],
     ['LuLock', 'teal', 'Read-only by construction', 'Single SELECT, forbidden keywords rejected, time and row limits.'],
     ['LuCode', 'blue', 'Show your working', 'The generated SQL and result table sit under every answer.'],
@@ -280,7 +280,7 @@ const { H, MX, W, text, card, frame, shotRegion, iconRow, iconCircle, table, cal
   // 20 Close
   s = pres.addSlide({ masterName: 'COVER', sectionTitle: 'Engagement' });
   s.addShape('roundRect', { x: MX, y: 0.55, w: 2.75, h: 1.05, rectRadius: 0.12, fill: { color: H.white }, line: { color: H.white, width: 0 } });
-  s.addImage({ path: path.join(__dirname, '..', 'assets', 'tando.png'), x: MX + 0.2, y: 0.55 + (1.05 - 2.35 * 328 / 1434) / 2, w: 2.35, h: 2.35 * 328 / 1434, altText: 'Tando logo' });
+  s.addImage({ path: path.join(__dirname, '..', 'assets', 'tando.png'), x: MX + 0.2, y: 0.55 + (1.05 - 2.35 * 724 / 2172) / 2, w: 2.35, h: 2.35 * 724 / 2172, altText: 'Tando logo' });
   text(s, 'Let\'s find your first incident together', { x: MX, y: 1.95, w: 6.2, h: 1.4, fontSize: 36, bold: true, color: H.white });
   text(s, 'A two-week, no-obligation pilot on your own services, with a reliability baseline you keep', { x: MX, y: 3.35, w: 6.0, h: 0.8, fontSize: 16, color: 'C9D6EE' });
   [['Workshop: pick services and SLOs'], ['Point OpenTelemetry at Tando'], ['Review incidents, RCA and the plan']].forEach(([t], i) => {

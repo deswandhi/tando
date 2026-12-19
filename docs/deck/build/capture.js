@@ -12,7 +12,7 @@ const env = Object.fromEntries(fs.readFileSync(require('path').join(__dirname, '
 const PAGES = [
   ['overview', 'Command Center'], ['apm', 'Services (APM)'], ['traces', 'Traces'], ['logs', 'Logs'],
   ['metrics', 'Metrics'], ['infra', 'Infrastructure'], ['synthetics', 'Synthetics'],
-  ['predictive', 'Predictive'], ['detective', 'Detective'], ['diagnostic', 'Diagnostic'], ['chatbot', 'AIOps Chat'],
+  ['predictive', 'Predictive'], ['detective', 'Detective'], ['diagnostic', 'Diagnostic'], ['chatbot', 'Tando Chat'],
   ['incidents', 'Incidents'], ['monitors', 'Monitors'], ['slos', 'SLOs'], ['events', 'Events'],
   ['security', 'Security'], ['usage', 'Data Usage'],
 ];

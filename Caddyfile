@@ -19,11 +19,11 @@ tando.iohtechco.com {
     }
 
     handle {
-        reverse_proxy aiops-frontend:80
+        reverse_proxy tando-frontend:80
     }
 }
 
-grafana.aiops.iohtechco.com {
+grafana.tando.iohtechco.com {
     encode zstd gzip
     reverse_proxy grafana:3000
 }
@@ -31,7 +31,7 @@ grafana.aiops.iohtechco.com {
 # Keep API consumers compatible while browser pages move to Tando.
 aiops.iohtechco.com {
     handle /api/* {
-        reverse_proxy aiops-frontend:80
+        reverse_proxy tando-frontend:80
     }
     handle {
         redir https://tando.iohtechco.com{uri} 308
